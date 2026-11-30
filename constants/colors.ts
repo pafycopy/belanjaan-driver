@@ -4,6 +4,10 @@ export const colors = {
   headerIcon: "#1f2937", // ikon lonceng di header
   background: "#e9ebee",
   surface: "#ffffff",
+  incomeTint: "#f0f2ff",
+  segmentTrack: "#f0f2ff",
+  segmentBorder: "#e3e8ff",
+  divider: "#f1f2f4",
   white: "#ffffff",
   textPrimary: "#111827",
   textSecondary: "#4b5563",
