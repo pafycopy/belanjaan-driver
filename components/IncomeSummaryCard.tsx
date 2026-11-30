@@ -1,10 +1,13 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { INCOME_SUMMARY, formatRupiah } from "../constants/income";
 import { colors } from "../constants/colors";
 import { fonts } from "../constants/typography";
 
 export default function IncomeSummaryCard() {
+  const router = useRouter();
+
   return (
     <View style={styles.card}>
       <View style={styles.dateRow}>
@@ -12,10 +15,15 @@ export default function IncomeSummaryCard() {
           <MaterialCommunityIcons name="calendar-month-outline" size={17} color={colors.primaryDark} />
           <Text style={styles.dateText}>{INCOME_SUMMARY.dateLabel}</Text>
         </View>
-        <View style={styles.historyButton}>
+        <Pressable
+          style={styles.historyButton}
+          onPress={() => router.push("/riwayat-pesanan")}
+          accessibilityRole="button"
+          accessibilityLabel="Buka riwayat pesanan"
+        >
           <Text style={styles.historyButtonText}>Riwayat Pesanan</Text>
           <MaterialCommunityIcons name="chevron-right" size={15} color={colors.white} />
-        </View>
+        </Pressable>
       </View>
 
       <Text style={styles.helperText}>Total pendapatan hari ini</Text>

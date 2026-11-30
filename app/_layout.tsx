@@ -39,6 +39,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="(auth)" />
+        <Stack.Screen name="riwayat-pesanan" options={{ headerShown: false }} />
         <Stack.Screen
           name="order/[id]"
           options={{ headerShown: true, title: "Detail Order" }}
