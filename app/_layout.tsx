@@ -40,6 +40,13 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="riwayat-pesanan" options={{ headerShown: false }} />
+        <Stack.Screen name="transfer" options={{ headerShown: false }} />
+        <Stack.Screen name="isi-saldo" options={{ headerShown: false }} />
+        <Stack.Screen name="konfirmasi-transfer" options={{ headerShown: false }} />
+        <Stack.Screen name="pin-transfer" options={{ headerShown: false }} />
+        <Stack.Screen name="transfer-berhasil" options={{ headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="konfirmasi-isi-saldo" options={{ headerShown: false }} />
+        <Stack.Screen name="isi-saldo-berhasil" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen
           name="order/[id]"
           options={{ headerShown: true, title: "Detail Order" }}
