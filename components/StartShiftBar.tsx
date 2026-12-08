@@ -11,35 +11,25 @@ type Config = {
   disabled: boolean;
 };
 
-const CONFIG: Record<DriverMode, Config> = {
-  offline: {
-    label: "Aktifkan Status Dulu",
-    caption: "Geser tombol ON di bagian atas untuk mulai bekerja.",
-    background: colors.disabled,
-    disabled: true,
-  },
+// Catatan: tidak ada entri untuk "standby" — bar ini disembunyikan total
+// begitu driver ON (lihat app/(tabs)/index.tsx).
+const CONFIG: Record<"gps-problem" | "not-ready", Config> = {
   "gps-problem": {
     label: "Buka Pengaturan Lokasi",
     caption: "GPS dan izin lokasi dibutuhkan untuk menerima rute pengantaran.",
     background: colors.warning,
     disabled: false,
   },
-  idle: {
+  "not-ready": {
     label: "Tekan ini untuk Mulai",
     caption: "Aktifkan status untuk mulai menerima rute dari Belanjaan Pasar.",
     background: colors.primaryDark,
     disabled: false,
   },
-  ready: {
-    label: "Berhenti Menerima Tugas",
-    caption: "Kamu sedang siap menerima rute dari Belanjaan Pasar.",
-    background: colors.danger,
-    disabled: false,
-  },
 };
 
 type Props = {
-  mode: DriverMode;
+  mode: Exclude<DriverMode, "standby">;
   onPress: () => void;
 };
 

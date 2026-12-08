@@ -1,0 +1,15 @@
+export type IncomingOrder = {
+  id: string; // "BP-1"
+  sequence: number; // "Pesanan 1"
+  fare: number; // biaya pengantaran, mis. 10_000
+  pickup: {
+    name: string; // "Toko BelanjaanPasar"
+    address: string; // "Blok D12 Pasar Alfa Indah"
+  };
+  dropoff: {
+    name: string; // "Komplek Grand Surya Blok C No. 12"
+    address: string; // "Joglo, Kembangan"
+  };
+  /** Berapa detik driver punya waktu untuk menerima sebelum otomatis dilewati */
+  responseWindowSeconds: number;
+};

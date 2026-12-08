@@ -2,34 +2,28 @@ import { create } from "zustand";
 
 export type GpsStatus = "checking" | "ready" | "off" | "denied";
 
-// Satu sumber kebenaran untuk tampilan menu Pesanan
-export type DriverMode = "offline" | "gps-problem" | "idle" | "ready";
+// Satu sumber kebenaran untuk tampilan menu Pesanan.
+// Toggle ON/OFF di header langsung menentukan status pengantaran — tidak ada
+// status "offline" terpisah dan tidak ada tombol "siap menerima tugas" lagi.
+export type DriverMode = "gps-problem" | "not-ready" | "standby";
 
 type DriverState = {
-  isOnline: boolean; // toggle ON/OFF di header
-  isReady: boolean; // tombol "siap menerima tugas" di bawah
+  isOnline: boolean; // toggle ON/OFF di header: ON = standby menunggu pesanan
   gpsStatus: GpsStatus;
   setOnline: (value: boolean) => void;
-  setReady: (value: boolean) => void;
   setGpsStatus: (status: GpsStatus) => void;
 };
 
 export const useDriverStore = create<DriverState>((set) => ({
-  isOnline: true,
-  isReady: false,
+  isOnline: false,
   gpsStatus: "checking",
 
-  setOnline: (value) =>
-    set(value ? { isOnline: true } : { isOnline: false, isReady: false }),
-
-  setReady: (value) =>
-    set((state) => ({ isReady: state.isOnline ? value : false })),
+  setOnline: (value) => set({ isOnline: value }),
 
   setGpsStatus: (gpsStatus) => set({ gpsStatus }),
 }));
 
 export const selectDriverMode = (state: DriverState): DriverMode => {
-  if (!state.isOnline) return "offline";
   if (state.gpsStatus !== "ready") return "gps-problem";
-  return state.isReady ? "ready" : "idle";
+  return state.isOnline ? "standby" : "not-ready";
 };
