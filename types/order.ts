@@ -9,6 +9,8 @@ export type OrderDetail = {
   dropoffAddress: string; // "Komplek Grand Surya Blok C No. 12, Kel. Sukamaju"
 };
 
+export type Coordinate = { latitude: number; longitude: number };
+
 export type IncomingOrder = {
   id: string; // "BP-1"
   sequence: number; // "Pesanan 1"
@@ -16,10 +18,12 @@ export type IncomingOrder = {
   pickup: {
     name: string; // "Toko BelanjaanPasar"
     address: string; // "Blok D12 Pasar Alfa Indah"
+    coordinate?: Coordinate; // dipakai peta
   };
   dropoff: {
     name: string; // "Komplek Grand Surya Blok C No. 12"
     address: string; // "Joglo, Kembangan"
+    coordinate?: Coordinate; // dipakai peta
   };
   /** Berapa detik driver punya waktu untuk menerima sebelum otomatis dilewati */
   responseWindowSeconds: number;

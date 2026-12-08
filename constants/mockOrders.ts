@@ -1,4 +1,10 @@
-import { IncomingOrder } from "../types/order";
+import { Coordinate, IncomingOrder } from "../types/order";
+
+// Koordinat contoh. Nanti diganti koordinat dari backend.
+// Pasar Alfa Indah (diambil dari link Google Maps). Titik antar di bawah masih perkiraan.
+const PICKUP_COORD: Coordinate = { latitude: -6.226327, longitude: 106.754831 };
+const DROPOFF_COORD_1: Coordinate = { latitude: -6.2015, longitude: 106.7335 };
+const DROPOFF_COORD_2: Coordinate = { latitude: -6.2195, longitude: 106.7275 };
 
 // Data contoh untuk simulasi pesanan masuk — nanti diganti data dari
 // realtime/socket/backend. Dipakai lewat tombol sementara di menu Pesanan.
@@ -9,10 +15,12 @@ export const MOCK_INCOMING_ORDER: IncomingOrder = {
   pickup: {
     name: "Toko BelanjaanPasar",
     address: "Blok D12 Pasar Alfa Indah",
+    coordinate: PICKUP_COORD,
   },
   dropoff: {
     name: "Komplek Grand Surya Blok C No. 12",
     address: "Joglo, Kembangan",
+    coordinate: DROPOFF_COORD_1,
   },
   responseWindowSeconds: 10,
   detail: {
@@ -36,10 +44,12 @@ export const MOCK_DOUBLE_ORDER: IncomingOrder[] = [
     pickup: {
       name: "Toko BelanjaanPasar",
       address: "Blok D12 Pasar Alfa Indah",
+      coordinate: PICKUP_COORD,
     },
     dropoff: {
       name: "Perumahan Mega Asri Blok F No. 5",
       address: "Kembangan Selatan",
+      coordinate: DROPOFF_COORD_2,
     },
     responseWindowSeconds: 10,
     detail: {

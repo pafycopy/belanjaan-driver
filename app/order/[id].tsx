@@ -1,7 +1,9 @@
-import { ComponentProps } from "react";
+import { ComponentProps, useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
+  Animated,
   Linking,
+  PanResponder,
   Pressable,
   SafeAreaView,
   ScrollView,
@@ -24,6 +26,9 @@ import { buildDirectionsUrl } from "../../utils/mapsLink";
 type IconName = ComponentProps<typeof MaterialCommunityIcons>["name"];
 
 const ACTION_ORANGE = "#f58f29";
+const SHEET_PADDING_TOP = 8; // harus sama dengan paddingTop di styles.sheet
+
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 function callNumber(phone?: string) {
   if (!phone) {
@@ -37,6 +42,67 @@ export default function ActiveOrderScreen() {
   const router = useRouter();
   const { height } = useWindowDimensions();
   const orders = useActiveOrderStore((state) => state.orders);
+
+  // --- Sheet bisa digeser naik/turun ---
+  // Bagian atas sheet (handle sampai "Rute Pesanan") bisa ditarik. Footer (biaya + tombol)
+  // tetap menempel di bawah, jadi tombol "Ambil Pesanan" selalu terlihat.
+  const translateY = useRef(new Animated.Value(0)).current;
+  const currentY = useRef(0); // posisi translateY saat ini
+  const startY = useRef(0); // posisi saat jari mulai menggeser
+  const collapsedY = useRef(0); // jarak geser maksimum (posisi tertutup)
+  const isCollapsed = useRef(false);
+  const sizes = useRef({ sheet: 0, header: 0 });
+  const [footerHeight, setFooterHeight] = useState(0);
+  const footerRef = useRef(0);
+
+  useEffect(() => {
+    const id = translateY.addListener(({ value }) => {
+      currentY.current = value;
+    });
+    return () => translateY.removeListener(id);
+  }, [translateY]);
+
+  const snapTo = useCallback(
+    (collapsed: boolean, animated = true) => {
+      isCollapsed.current = collapsed;
+      const target = collapsed ? collapsedY.current : 0;
+      if (animated) {
+        Animated.spring(translateY, { toValue: target, bounciness: 4, useNativeDriver: true }).start();
+      } else {
+        translateY.setValue(target);
+      }
+    },
+    [translateY],
+  );
+
+  const recalcCollapsedY = useCallback(() => {
+    const { sheet, header } = sizes.current;
+    // Saat tertutup, yang tersisa terlihat: bagian atas sheet saja, di atas footer
+    collapsedY.current = Math.max(0, sheet - SHEET_PADDING_TOP - header - footerRef.current);
+    if (isCollapsed.current) snapTo(true, false);
+  }, [snapTo]);
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) =>
+        Math.abs(g.dy) > 4 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderGrant: () => {
+        translateY.stopAnimation();
+        startY.current = currentY.current;
+      },
+      onPanResponderMove: (_, g) => {
+        translateY.setValue(clamp(startY.current + g.dy, 0, collapsedY.current));
+      },
+      onPanResponderRelease: (_, g) => {
+        const end = clamp(startY.current + g.dy, 0, collapsedY.current);
+        let collapse = end > collapsedY.current / 2;
+        if (g.vy > 0.6) collapse = true; // lempar ke bawah
+        else if (g.vy < -0.6) collapse = false; // lempar ke atas
+        snapTo(collapse);
+      },
+      onPanResponderTerminate: () => snapTo(isCollapsed.current),
+    }),
+  ).current;
 
   if (orders.length === 0) {
     return (
@@ -66,8 +132,8 @@ export default function ActiveOrderScreen() {
   ];
 
   const pickUp = () => {
-    // Nanti: ubah status pesanan menjadi "sudah diambil" lalu tampilkan tahap antar
-    Alert.alert("Segera hadir", "Tahap Ambil Pesanan belum dibuat.");
+    // Nanti: ubah status pesanan menjadi "sudah diambil" (dari backend)
+    router.push("/daftar-pesanan");
   };
 
   return (
@@ -75,35 +141,53 @@ export default function ActiveOrderScreen() {
       <Header onBack={() => router.back()} />
 
       <View style={styles.mapArea}>
-        <OrderMap pickupLabel={pickupName} />
+        <OrderMap orders={orders} pickupLabel={pickupName} />
       </View>
 
-      <View style={[styles.sheet, { maxHeight: height * 0.7 }]}>
-        <View style={styles.handle} />
+      <Animated.View
+        style={[
+          styles.sheet,
+          { maxHeight: height * 0.7, paddingBottom: footerHeight, transform: [{ translateY }] },
+        ]}
+        onLayout={(e) => {
+          sizes.current.sheet = e.nativeEvent.layout.height;
+          recalcCollapsedY();
+        }}
+      >
+        {/* Area yang bisa ditarik naik/turun */}
+        <View
+          {...panResponder.panHandlers}
+          onLayout={(e) => {
+            sizes.current.header = e.nativeEvent.layout.height;
+            recalcCollapsedY();
+          }}
+        >
+          <View style={styles.handle} />
 
-        <Pressable style={styles.routePill} onPress={openRoute} accessibilityRole="button">
-          <Text style={styles.routePillText}>Lihat Rute</Text>
-        </Pressable>
+          <Pressable style={styles.routePill} onPress={openRoute} accessibilityRole="button">
+            <Text style={styles.routePillText}>Lihat Rute</Text>
+          </Pressable>
 
-        <View style={styles.actions}>
-          {actions.map((action) => (
-            <Pressable
-              key={action.label}
-              style={styles.action}
-              onPress={action.onPress}
-              accessibilityRole="button"
-              accessibilityLabel={action.label}
-            >
-              <View style={styles.actionCircle}>
-                <MaterialCommunityIcons name={action.icon} size={20} color={colors.white} />
-              </View>
-              <Text style={styles.actionLabel}>{action.label}</Text>
-            </Pressable>
-          ))}
+          <View style={styles.actions}>
+            {actions.map((action) => (
+              <Pressable
+                key={action.label}
+                style={styles.action}
+                onPress={action.onPress}
+                accessibilityRole="button"
+                accessibilityLabel={action.label}
+              >
+                <View style={styles.actionCircle}>
+                  <MaterialCommunityIcons name={action.icon} size={20} color={colors.white} />
+                </View>
+                <Text style={styles.actionLabel}>{action.label}</Text>
+              </Pressable>
+            ))}
+          </View>
+
+          <Text style={styles.cancelNote}>Untuk Membatalkan Pesanan, Silahkan Hubungi Admin</Text>
+          <Text style={styles.routeTitle}>Rute Pesanan</Text>
         </View>
-
-        <Text style={styles.cancelNote}>Untuk Membatalkan Pesanan, Silahkan Hubungi Admin</Text>
-        <Text style={styles.routeTitle}>Rute Pesanan</Text>
 
         <ScrollView
           style={styles.routeScroll}
@@ -116,16 +200,25 @@ export default function ActiveOrderScreen() {
             <OrderRouteSection key={order.id} order={order} showSequence={isBatch} />
           ))}
         </ScrollView>
+      </Animated.View>
 
-        <View style={styles.footer}>
-          <View>
-            <Text style={styles.fareLabel}>Biaya Pengantaran</Text>
-            <Text style={styles.fareValue}>{formatRp(totalFare)}</Text>
-          </View>
-          <Pressable style={styles.pickUpButton} onPress={pickUp} accessibilityRole="button">
-            <Text style={styles.pickUpText}>Ambil Pesanan</Text>
-          </Pressable>
+      {/* Footer tetap di bawah, tidak ikut bergeser */}
+      <View
+        style={styles.footer}
+        onLayout={(e) => {
+          const h = e.nativeEvent.layout.height;
+          footerRef.current = h;
+          setFooterHeight(h);
+          recalcCollapsedY();
+        }}
+      >
+        <View>
+          <Text style={styles.fareLabel}>Biaya Pengantaran</Text>
+          <Text style={styles.fareValue}>{formatRp(totalFare)}</Text>
         </View>
+        <Pressable style={styles.pickUpButton} onPress={pickUp} accessibilityRole="button">
+          <Text style={styles.pickUpText}>Ambil Pesanan</Text>
+        </Pressable>
       </View>
     </SafeAreaView>
   );
@@ -168,11 +261,11 @@ const styles = StyleSheet.create({
   actionLabel: { fontFamily: fonts.medium, fontSize: 10, color: colors.textPrimary },
   cancelNote: { fontFamily: fonts.semiBold, fontSize: 10, color: colors.danger, textAlign: "center", marginTop: 12, paddingHorizontal: 16 },
   routeTitle: { fontFamily: fonts.bold, fontSize: 14, color: colors.textPrimary, textAlign: "center", marginTop: 8, marginBottom: 8 },
-  routeScroll: { flexGrow: 0 },
+  routeScroll: { flexGrow: 0, flexShrink: 1 },
   routeContent: { paddingHorizontal: 14, gap: 12, paddingBottom: 8 },
-  footer: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, borderTopWidth: 1, borderTopColor: colors.divider },
+  footer: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 2, elevation: 13, backgroundColor: colors.white, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 18, borderTopWidth: 1, borderTopColor: colors.divider },
   fareLabel: { fontFamily: fonts.regular, fontSize: 10, color: colors.textMuted },
-  fareValue: { fontFamily: fonts.extraBold, fontSize: 18, color: colors.textPrimary },
+  fareValue: { fontFamily: fonts.extraBold, fontSize: 20, color: colors.primaryDark },
   pickUpButton: { flex: 1, maxWidth: 180, backgroundColor: ACTION_ORANGE, borderRadius: 12, paddingVertical: 14, alignItems: "center" },
   pickUpText: { fontFamily: fonts.semiBold, fontSize: 13, color: colors.white },
 });

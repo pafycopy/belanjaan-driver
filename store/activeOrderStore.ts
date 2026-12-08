@@ -5,12 +5,16 @@ import type { IncomingOrder } from "../types/order";
 // SEMENTARA hanya di memori. Nanti diganti data dari backend.
 type ActiveOrderState = {
   orders: IncomingOrder[]; // 1 order, atau lebih kalau double order
+  proofs: Record<string, string>; // id pesanan -> uri foto bukti
   setOrders: (orders: IncomingOrder[]) => void;
+  setProof: (orderId: string, uri: string) => void;
   clear: () => void;
 };
 
 export const useActiveOrderStore = create<ActiveOrderState>((set) => ({
   orders: [],
-  setOrders: (orders) => set({ orders }),
-  clear: () => set({ orders: [] }),
+  proofs: {},
+  setOrders: (orders) => set({ orders, proofs: {} }),
+  setProof: (orderId, uri) => set((state) => ({ proofs: { ...state.proofs, [orderId]: uri } })),
+  clear: () => set({ orders: [], proofs: {} }),
 }));
