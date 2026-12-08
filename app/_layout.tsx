@@ -47,10 +47,7 @@ export default function RootLayout() {
         <Stack.Screen name="transfer-berhasil" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="konfirmasi-isi-saldo" options={{ headerShown: false }} />
         <Stack.Screen name="isi-saldo-berhasil" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen
-          name="order/[id]"
-          options={{ headerShown: true, title: "Detail Order" }}
-        />
+        <Stack.Screen name="order/[id]" options={{ headerShown: false }} />
       </Stack>
     </>
   );

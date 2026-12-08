@@ -15,6 +15,14 @@ export const MOCK_INCOMING_ORDER: IncomingOrder = {
     address: "Joglo, Kembangan",
   },
   responseWindowSeconds: 10,
+  detail: {
+    code: "#SM-98450",
+    buyerName: "Ibu Hj. Siti",
+    buyerNote: "Cantolkan di pagar putih",
+    pickupName: "Toko Mas Rizal - Blok D12 Pasar Alfa Indah",
+    pickupAddress: "Jl. Alfa Indah Raya No. 4, Kembangan",
+    dropoffAddress: "Komplek Grand Surya Blok C No. 12, Kel. Sukamaju",
+  },
 };
 
 // Contoh double order: dua order masuk sekaligus dalam satu batch —
@@ -34,5 +42,12 @@ export const MOCK_DOUBLE_ORDER: IncomingOrder[] = [
       address: "Kembangan Selatan",
     },
     responseWindowSeconds: 10,
+    detail: {
+      code: "#SM-98451",
+      buyerName: "Bapak Andi",
+      pickupName: "Toko Mas Rizal - Blok D12 Pasar Alfa Indah",
+      pickupAddress: "Jl. Alfa Indah Raya No. 4, Kembangan",
+      dropoffAddress: "Perumahan Mega Asri Blok F No. 5, Kembangan Selatan",
+    },
   },
 ];

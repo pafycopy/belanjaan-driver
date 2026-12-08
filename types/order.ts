@@ -1,3 +1,14 @@
+// Detail yang baru tampil setelah pesanan diterima (layar order aktif).
+export type OrderDetail = {
+  code: string; // "#SM-98450"
+  buyerName: string; // "Ibu Hj. Siti"
+  buyerPhone?: string; // dipakai tombol Telepon
+  buyerNote?: string; // catatan pembeli
+  pickupName: string; // "Toko Mas Rizal - Blok D12 Pasar Alfa Indah"
+  pickupAddress: string; // "Jl. Alfa Indah Raya No. 4, Kembangan"
+  dropoffAddress: string; // "Komplek Grand Surya Blok C No. 12, Kel. Sukamaju"
+};
+
 export type IncomingOrder = {
   id: string; // "BP-1"
   sequence: number; // "Pesanan 1"
@@ -12,4 +23,5 @@ export type IncomingOrder = {
   };
   /** Berapa detik driver punya waktu untuk menerima sebelum otomatis dilewati */
   responseWindowSeconds: number;
+  detail?: OrderDetail;
 };

@@ -8,6 +8,7 @@ import StartShiftBar from "../../components/StartShiftBar";
 import { colors } from "../../constants/colors";
 import { fonts } from "../../constants/typography";
 import { MOCK_DOUBLE_ORDER, MOCK_INCOMING_ORDER } from "../../constants/mockOrders";
+import { useActiveOrderStore } from "../../store/activeOrderStore";
 import { selectDriverMode, useDriverStore } from "../../store/driverStore";
 import { IncomingOrder } from "../../types/order";
 
@@ -15,6 +16,7 @@ export default function OrdersScreen() {
   const router = useRouter();
   const mode = useDriverStore(selectDriverMode);
   const setOnline = useDriverStore((s) => s.setOnline);
+  const setActiveOrders = useActiveOrderStore((s) => s.setOrders);
 
   // TODO(sementara): ganti dengan order yang masuk lewat socket/realtime dari
   // backend. Dipicu manual lewat tombol DEV di bawah untuk kebutuhan testing UI.
@@ -31,6 +33,7 @@ export default function OrdersScreen() {
 
   const handleAccept = (orders: IncomingOrder[]) => {
     setIncomingOrders(null);
+    setActiveOrders(orders);
     router.push(`/order/${orders[0].id}`);
   };
 
