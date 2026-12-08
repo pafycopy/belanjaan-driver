@@ -22,24 +22,24 @@ export default function IncomingOrderModal({ orders, onAccept, onReject, onExpir
   const windowSeconds = orders?.[0]?.responseWindowSeconds ?? 0;
   const [secondsLeft, setSecondsLeft] = useState(windowSeconds);
 
-  // Satu efek saja: begitu `orders` berubah (popup baru muncul), reset detik
-  // lalu jalankan interval-nya. Dipisah jadi 2 efek sebelumnya menyebabkan
-  // popup langsung "expire" seketika muncul, karena efek pengecekan habis
-  // waktu sempat jalan duluan dengan nilai detik yang belum direset.
+  // Satu efek saja: begitu `orders` berubah (popup baru muncul), hitung batas
+  // waktunya lalu jalankan interval. Penting: onExpire (yang mengubah state
+  // layar induk) dipanggil DI LUAR fungsi updater setState. Kalau dipanggil di
+  // dalam updater, React menganggapnya mengubah komponen lain saat render
+  // dan melempar error.
   useEffect(() => {
     if (!hasOrders) return;
 
+    const deadline = Date.now() + windowSeconds * 1000;
     setSecondsLeft(windowSeconds);
 
     const interval = setInterval(() => {
-      setSecondsLeft((current) => {
-        if (current <= 1) {
-          clearInterval(interval);
-          onExpire(orders!);
-          return 0;
-        }
-        return current - 1;
-      });
+      const remaining = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+      if (remaining <= 0) {
+        clearInterval(interval);
+        onExpire(orders!);
+      }
     }, 1000);
 
     return () => clearInterval(interval);
@@ -57,98 +57,107 @@ export default function IncomingOrderModal({ orders, onAccept, onReject, onExpir
     <Modal visible transparent animationType="fade" statusBarTranslucent>
       <View style={styles.overlay}>
         <View style={styles.card}>
-          <View style={styles.headerRow}>
-            <View style={styles.liveDot} />
-            <Text style={styles.headerLabel}>
-              Pesanan Masuk{isBatch ? ` (${orders!.length})` : ""}
-            </Text>
+          {/* Header hijau: label, ID pesanan, dan biaya pengantaran */}
+          <View style={styles.header}>
+            <View style={styles.livePill}>
+              <View style={styles.liveDot} />
+              <Text style={styles.livePillText}>
+                Pesanan Masuk{isBatch ? ` (${orders!.length})` : ""}
+              </Text>
+            </View>
+
+            <View style={styles.idRow}>
+              <Text style={styles.orderId} numberOfLines={1} adjustsFontSizeToFit>
+                {combinedId}
+              </Text>
+              {!isBatch ? (
+                <View style={styles.sequencePillHeader}>
+                  <Text style={styles.sequenceTextHeader}>Pesanan {orders![0].sequence}</Text>
+                </View>
+              ) : null}
+            </View>
+
+            <View style={styles.fareBox}>
+              <Text style={styles.fareLabel}>Biaya pengantaran</Text>
+              <Text style={styles.fareValue}>{formatRupiah(combinedFare)}</Text>
+            </View>
           </View>
 
-          <View style={styles.idRow}>
-            <Text style={styles.orderId}>{combinedId}</Text>
-            {!isBatch ? (
-              <View style={styles.sequencePill}>
-                <Text style={styles.sequenceText}>Pesanan {orders![0].sequence}</Text>
-              </View>
-            ) : null}
-          </View>
-
-          <Text style={styles.fareLabel}>Biaya pengantaran</Text>
-          <Text style={styles.fareValue}>{formatRupiah(combinedFare)}</Text>
-
-          <ScrollView
-            style={styles.ordersScroll}
-            contentContainerStyle={styles.ordersScrollContent}
-            showsVerticalScrollIndicator={false}
-            bounces={false}
-          >
-            {orders!.map((order, index) => (
-              <View
-                key={order.id}
-                style={[styles.orderBlock, index > 0 && styles.orderBlockSpacing]}
-              >
-                {isBatch ? (
-                  <View style={styles.sequencePillInline}>
-                    <Text style={styles.sequenceText}>Pesanan {order.sequence}</Text>
-                  </View>
-                ) : null}
-
-                {/* Satu order = satu kartu abu-abu, titik ambil & tujuan antar digabung di dalamnya */}
-                <View style={styles.stopBox}>
-                  <View style={styles.stopRow}>
-                    <View style={[styles.stopIcon, styles.pickupIcon]}>
-                      <MaterialCommunityIcons
-                        name="storefront-outline"
-                        size={16}
-                        color={colors.primaryDark}
-                      />
+          <View style={styles.body}>
+            <ScrollView
+              style={styles.ordersScroll}
+              contentContainerStyle={styles.ordersScrollContent}
+              showsVerticalScrollIndicator={isBatch}
+              persistentScrollbar={isBatch}
+              bounces={false}
+            >
+              {orders!.map((order, index) => (
+                <View
+                  key={order.id}
+                  style={[styles.orderBlock, index > 0 && styles.orderBlockSpacing]}
+                >
+                  {isBatch ? (
+                    <View style={styles.sequencePillInline}>
+                      <Text style={styles.sequenceText}>Pesanan {order.sequence}</Text>
                     </View>
-                    <View style={styles.stopCopy}>
-                      <Text style={styles.stopLabel}>TITIK AMBIL</Text>
-                      <Text style={styles.stopName}>{order.pickup.name}</Text>
-                      <Text style={styles.stopAddress}>{order.pickup.address}</Text>
-                    </View>
-                  </View>
+                  ) : null}
 
-                  <View style={styles.stopDivider} />
-
-                  <View style={styles.stopRow}>
-                    <View style={[styles.stopIcon, styles.dropoffIcon]}>
-                      <MaterialCommunityIcons name="home-outline" size={16} color={colors.primaryDark} />
+                  {/* Titik ambil dan tujuan antar dihubungkan garis vertikal */}
+                  <View style={styles.stopBox}>
+                    <View style={styles.stopRow}>
+                      <View style={styles.rail}>
+                        <View style={styles.stopIcon}>
+                          <MaterialCommunityIcons name="storefront-outline" size={16} color={colors.white} />
+                        </View>
+                        <View style={styles.railLine} />
+                      </View>
+                      <View style={[styles.stopCopy, styles.stopCopyFirst]}>
+                        <Text style={[styles.stopLabel, styles.pickupLabel]}>TITIK AMBIL</Text>
+                        <Text style={styles.stopName}>{order.pickup.name}</Text>
+                        <Text style={styles.stopAddress}>{order.pickup.address}</Text>
+                      </View>
                     </View>
-                    <View style={styles.stopCopy}>
-                      <Text style={styles.stopLabel}>TUJUAN ANTAR</Text>
-                      <Text style={styles.stopName}>{order.dropoff.name}</Text>
-                      <Text style={styles.stopAddress}>{order.dropoff.address}</Text>
+
+                    <View style={styles.stopRow}>
+                      <View style={styles.rail}>
+                        <View style={styles.stopIcon}>
+                          <MaterialCommunityIcons name="home-outline" size={16} color={colors.white} />
+                        </View>
+                      </View>
+                      <View style={styles.stopCopy}>
+                        <Text style={[styles.stopLabel, styles.dropoffLabel]}>TUJUAN ANTAR</Text>
+                        <Text style={styles.stopName}>{order.dropoff.name}</Text>
+                        <Text style={styles.stopAddress}>{order.dropoff.address}</Text>
+                      </View>
                     </View>
                   </View>
                 </View>
-              </View>
-            ))}
-          </ScrollView>
+              ))}
+            </ScrollView>
 
-          <Text style={styles.countdown}>Hitungan mundur dalam {secondsLeft} detik...</Text>
+            <Text style={styles.countdown}>Hitungan mundur dalam {secondsLeft} detik...</Text>
 
-          <View style={styles.actionsRow}>
-            <Pressable
-              style={[styles.actionButton, styles.rejectButton]}
-              onPress={() => onReject(orders!)}
-              accessibilityRole="button"
-              accessibilityLabel="Tolak pesanan"
-            >
-              <MaterialCommunityIcons name="close" size={16} color={colors.danger} />
-              <Text style={styles.rejectText}>Tolak</Text>
-            </Pressable>
+            <View style={styles.actionsRow}>
+              <Pressable
+                style={[styles.actionButton, styles.rejectButton]}
+                onPress={() => onReject(orders!)}
+                accessibilityRole="button"
+                accessibilityLabel="Tolak pesanan"
+              >
+                <MaterialCommunityIcons name="close" size={17} color={colors.danger} />
+                <Text style={styles.rejectText}>Tolak</Text>
+              </Pressable>
 
-            <Pressable
-              style={[styles.actionButton, styles.acceptButton]}
-              onPress={() => onAccept(orders!)}
-              accessibilityRole="button"
-              accessibilityLabel="Terima pesanan"
-            >
-              <MaterialCommunityIcons name="check-circle" size={16} color={colors.white} />
-              <Text style={styles.acceptText}>Terima</Text>
-            </Pressable>
+              <Pressable
+                style={[styles.actionButton, styles.acceptButton]}
+                onPress={() => onAccept(orders!)}
+                accessibilityRole="button"
+                accessibilityLabel="Terima pesanan"
+              >
+                <MaterialCommunityIcons name="check-circle" size={17} color={colors.white} />
+                <Text style={styles.acceptText}>Terima</Text>
+              </Pressable>
+            </View>
           </View>
         </View>
       </View>
@@ -156,7 +165,10 @@ export default function IncomingOrderModal({ orders, onAccept, onReject, onExpir
   );
 }
 
-const MAX_ORDERS_VISIBLE_HEIGHT = 330;
+// Tinggi area daftar pesanan dibuat tetap (sama untuk 1 order maupun double order),
+// jadi ukuran popup tidak berubah dan order tambahan cukup di-scroll.
+const ORDERS_AREA_HEIGHT = 150;
+const DROPOFF_LABEL_COLOR = "#b45309"; // oranye-cokelat untuk label "TUJUAN ANTAR"
 
 const styles = StyleSheet.create({
   overlay: {
@@ -170,26 +182,47 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 360,
     backgroundColor: colors.white,
-    borderRadius: 20,
-    paddingHorizontal: 16,
-    paddingTop: 14,
-    paddingBottom: 16,
+    borderRadius: 22,
     overflow: "hidden",
   },
-  headerRow: {
+  header: {
+    backgroundColor: colors.primaryDark,
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 14,
+  },
+  livePill: {
+    alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: colors.primary,
-    marginHorizontal: -16,
-    marginTop: -14,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    marginBottom: 12,
+    backgroundColor: colors.white,
+    borderRadius: 14,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
   },
-  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.white },
-  headerLabel: { fontFamily: fonts.semiBold, fontSize: 12, color: colors.white },
-  ordersScroll: { maxHeight: MAX_ORDERS_VISIBLE_HEIGHT },
+  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primaryDark },
+  livePillText: { fontFamily: fonts.semiBold, fontSize: 11, color: colors.textPrimary },
+  idRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10, flexWrap: "wrap" },
+  orderId: { fontFamily: fonts.bold, fontSize: 22, color: colors.white, flexShrink: 1 },
+  sequencePillHeader: {
+    backgroundColor: "rgba(255,255,255,0.22)",
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  sequenceTextHeader: { fontFamily: fonts.medium, fontSize: 10.5, color: colors.white },
+  fareBox: {
+    marginTop: 12,
+    backgroundColor: "rgba(255,255,255,0.14)",
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  fareLabel: { fontFamily: fonts.regular, fontSize: 11, color: "rgba(255,255,255,0.85)" },
+  fareValue: { fontFamily: fonts.extraBold, fontSize: 26, lineHeight: 36, color: colors.white },
+  body: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16 },
+  ordersScroll: { height: ORDERS_AREA_HEIGHT },
   ordersScrollContent: { paddingBottom: 2 },
   orderBlock: {},
   orderBlockSpacing: {
@@ -197,14 +230,6 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     borderTopWidth: 1,
     borderTopColor: colors.divider,
-  },
-  idRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap" },
-  orderId: { fontFamily: fonts.bold, fontSize: 16, color: colors.textPrimary },
-  sequencePill: {
-    backgroundColor: colors.incomeTint,
-    borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
   },
   sequencePillInline: {
     alignSelf: "flex-start",
@@ -215,35 +240,28 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   sequenceText: { fontFamily: fonts.medium, fontSize: 10.5, color: colors.textSecondary },
-  fareLabel: { fontFamily: fonts.regular, fontSize: 11, color: colors.textMuted },
-  fareValue: { fontFamily: fonts.extraBold, fontSize: 24, color: colors.primaryDark, marginBottom: 12 },
-  // Satu kartu abu-abu yang membungkus titik ambil + tujuan antar sekaligus
   stopBox: {
-    backgroundColor: colors.background,
-    borderRadius: 12,
-    padding: 10,
-    gap: 10,
-    marginBottom: 4,
+    backgroundColor: colors.incomeTint,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
   },
   stopRow: { flexDirection: "row", gap: 10 },
-  stopDivider: { height: 1, backgroundColor: colors.divider },
+  rail: { alignItems: "center", width: 32 },
+  railLine: { flex: 1, width: 2, backgroundColor: "#c7cbd6", marginVertical: 4, borderRadius: 1 },
   stopIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.white,
+    backgroundColor: colors.primaryDark,
   },
-  pickupIcon: {},
-  dropoffIcon: {},
-  stopCopy: { flex: 1, gap: 1 },
-  stopLabel: {
-    fontFamily: fonts.semiBold,
-    fontSize: 10,
-    color: colors.primaryDark,
-    letterSpacing: 0.4,
-  },
+  stopCopy: { flex: 1, gap: 1, justifyContent: "center" },
+  stopCopyFirst: { paddingBottom: 14 },
+  stopLabel: { fontFamily: fonts.semiBold, fontSize: 10, letterSpacing: 0.5 },
+  pickupLabel: { color: colors.primaryDark },
+  dropoffLabel: { color: DROPOFF_LABEL_COLOR },
   stopName: { fontFamily: fonts.semiBold, fontSize: 12.5, color: colors.textPrimary },
   stopAddress: { fontFamily: fonts.regular, fontSize: 11, color: colors.textSecondary },
   countdown: {
@@ -251,7 +269,7 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     color: colors.danger,
     textAlign: "center",
-    marginTop: 4,
+    marginTop: 12,
     marginBottom: 12,
   },
   actionsRow: { flexDirection: "row", gap: 10 },
@@ -262,10 +280,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     borderRadius: 14,
-    paddingVertical: 13,
+    paddingVertical: 14,
   },
   rejectButton: { backgroundColor: "#fee2e2" },
   rejectText: { fontFamily: fonts.semiBold, fontSize: 13.5, color: colors.danger },
-  acceptButton: { backgroundColor: colors.primary },
+  acceptButton: { backgroundColor: colors.primaryDark },
   acceptText: { fontFamily: fonts.semiBold, fontSize: 13.5, color: colors.white },
 });
