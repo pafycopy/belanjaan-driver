@@ -3,18 +3,19 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import IncomeDetailSummaryCard from "../../components/IncomeDetailSummaryCard";
 import { colors } from "../../constants/colors";
+import { INCOME_HISTORY } from "../../constants/income";
 import { ORDER_HISTORY, formatOrderTotal } from "../../constants/orderHistory";
 import { fonts } from "../../constants/typography";
 
-export default function OrderIncomeDetailScreen() {
+// Dibuka dari tombol "Lihat Rincian" di halaman Pendapatan.
+// `id` = id item riwayat pendapatan, mis. "daily-1" atau "weekly-2".
+export default function IncomeDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const selectedOrder = ORDER_HISTORY.find((order) => order.id === id);
 
-  const openOrder = (orderId: string) => {
-    // Push route baru agar setiap lapisan tetap tersimpan di navigation stack.
-    router.push({ pathname: "/riwayat-pesanan/[id]", params: { id: orderId } });
-  };
+  const incomeItem = [...INCOME_HISTORY.daily, ...INCOME_HISTORY.weekly].find(
+    (item) => item.id === id,
+  );
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -33,38 +34,11 @@ export default function OrderIncomeDetailScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <IncomeDetailSummaryCard />
-
-        {selectedOrder ? (
-          <View style={styles.selectedCard}>
-            <View style={styles.selectedCopy}>
-              <Text style={styles.selectedLabel}>Pesanan yang dipilih</Text>
-              <Text style={styles.selectedCode}>{selectedOrder.orderCode}</Text>
-              <Text style={styles.selectedCustomer}>{selectedOrder.customerName}</Text>
-            </View>
-            <View style={styles.selectedPayment}>
-              <Text style={styles.selectedTotal}>{formatOrderTotal(selectedOrder.total)}</Text>
-              <View style={styles.timeRow}>
-                <MaterialCommunityIcons name="clock-outline" size={12} color={colors.textMuted} />
-                <Text style={styles.time}>{selectedOrder.completedAt}</Text>
-              </View>
-            </View>
-          </View>
-        ) : null}
+        <IncomeDetailSummaryCard dateLabel={incomeItem?.dateLabel} />
 
         <Text style={styles.sectionTitle}>Riwayat Pesanan</Text>
         {ORDER_HISTORY.map((order) => (
-          <Pressable
-            key={order.id}
-            onPress={() => openOrder(order.id)}
-            style={({ pressed }) => [
-              styles.orderCard,
-              order.id === id && styles.currentOrderCard,
-              pressed && styles.orderCardPressed,
-            ]}
-            accessibilityRole="button"
-            accessibilityLabel={`Buka detail pesanan ${order.orderCode}, ${order.customerName}`}
-          >
+          <View key={order.id} style={styles.orderCard}>
             <View style={styles.orderInfo}>
               <Text style={styles.orderCode}>{order.orderCode}</Text>
               <Text style={styles.customerName} numberOfLines={1}>{order.customerName}</Text>
@@ -76,8 +50,7 @@ export default function OrderIncomeDetailScreen() {
                 <Text style={styles.time}>{order.completedAt}</Text>
               </View>
             </View>
-            <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textMuted} />
-          </Pressable>
+          </View>
         ))}
       </ScrollView>
     </SafeAreaView>
@@ -100,29 +73,7 @@ const styles = StyleSheet.create({
   headerTitle: { color: colors.white, fontFamily: fonts.medium, fontSize: 14 },
   headerSpacer: { width: 32 },
   content: { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 22, gap: 10 },
-  selectedCard: {
-    backgroundColor: colors.white,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-  },
-  selectedCopy: { flex: 1, gap: 2 },
-  selectedLabel: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 10 },
-  selectedCode: { color: colors.primaryDark, fontFamily: fonts.bold, fontSize: 12 },
-  selectedCustomer: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 12 },
-  selectedPayment: { alignItems: "flex-end" },
-  selectedTotal: { color: colors.primaryDark, fontFamily: fonts.semiBold, fontSize: 16 },
-  sectionTitle: {
-    color: colors.textPrimary,
-    fontFamily: fonts.medium,
-    fontSize: 15,
-    marginTop: 2,
-    marginBottom: 0,
-  },
+  sectionTitle: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 15, marginTop: 2 },
   orderCard: {
     minHeight: 64,
     backgroundColor: colors.white,
@@ -134,8 +85,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  currentOrderCard: { borderWidth: 1, borderColor: colors.primary },
-  orderCardPressed: { opacity: 0.75 },
   orderInfo: { flex: 1, minWidth: 0, gap: 1 },
   orderCode: { color: colors.primaryDark, fontFamily: fonts.bold, fontSize: 10 },
   customerName: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 12 },

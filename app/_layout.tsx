@@ -40,6 +40,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="riwayat-pesanan" options={{ headerShown: false }} />
+        <Stack.Screen name="rincian-pendapatan/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="transfer" options={{ headerShown: false }} />
         <Stack.Screen name="isi-saldo" options={{ headerShown: false }} />
         <Stack.Screen name="konfirmasi-transfer" options={{ headerShown: false }} />

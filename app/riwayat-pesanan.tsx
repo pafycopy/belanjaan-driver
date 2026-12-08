@@ -8,10 +8,6 @@ import { fonts } from "../constants/typography";
 export default function OrderHistoryScreen() {
   const router = useRouter();
 
-  const openOrder = (id: string) => {
-    router.push({ pathname: "/riwayat-pesanan/[id]", params: { id } });
-  };
-
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.header}>
@@ -31,13 +27,7 @@ export default function OrderHistoryScreen() {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionTitle}>Riwayat Pesanan</Text>
         {ORDER_HISTORY.map((order) => (
-          <Pressable
-            key={order.id}
-            onPress={() => openOrder(order.id)}
-            style={({ pressed }) => [styles.orderCard, pressed && styles.orderCardPressed]}
-            accessibilityRole="button"
-            accessibilityLabel={`Detail pesanan ${order.orderCode}, ${order.customerName}`}
-          >
+          <View key={order.id} style={styles.orderCard}>
             <View style={styles.orderInfo}>
               <Text style={styles.orderCode}>{order.orderCode}</Text>
               <Text style={styles.customerName} numberOfLines={1}>{order.customerName}</Text>
@@ -49,8 +39,7 @@ export default function OrderHistoryScreen() {
                 <Text style={styles.time}>{order.completedAt}</Text>
               </View>
             </View>
-            <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textMuted} />
-          </Pressable>
+          </View>
         ))}
       </ScrollView>
     </SafeAreaView>
@@ -85,7 +74,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
-  orderCardPressed: { opacity: 0.75 },
   orderInfo: { flex: 1, minWidth: 0, gap: 1 },
   orderCode: { color: colors.primaryDark, fontFamily: fonts.bold, fontSize: 10 },
   customerName: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 12 },

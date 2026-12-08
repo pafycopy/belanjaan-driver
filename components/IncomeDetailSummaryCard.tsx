@@ -4,11 +4,11 @@ import { colors } from "../constants/colors";
 import { INCOME_SUMMARY, formatRupiah } from "../constants/income";
 import { fonts } from "../constants/typography";
 
-/** Ringkasan pendapatan khusus halaman detail riwayat pesanan. */
-export default function IncomeDetailSummaryCard() {
+/** Ringkasan pendapatan khusus halaman Rincian Pendapatan. */
+export default function IncomeDetailSummaryCard({ dateLabel }: { dateLabel?: string }) {
   return (
     <View style={styles.card}>
-      <Text style={styles.date}>{INCOME_SUMMARY.dateLabel}</Text>
+      <Text style={styles.date}>{dateLabel ?? INCOME_SUMMARY.dateLabel}</Text>
       <Text style={styles.total}>{formatRupiah(INCOME_SUMMARY.total)}</Text>
       <Text style={styles.title}>Rincian Pendapatan</Text>
 

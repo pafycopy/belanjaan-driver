@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { INCOME_HISTORY, formatRupiah } from "../constants/income";
 import type { IncomePeriod } from "../constants/income";
 import { colors } from "../constants/colors";
@@ -7,6 +8,7 @@ import { fonts } from "../constants/typography";
 type Props = { period: IncomePeriod; onPeriodChange: (period: IncomePeriod) => void };
 
 export default function IncomeHistory({ period, onPeriodChange }: Props) {
+  const router = useRouter();
   const items = INCOME_HISTORY[period];
 
   return (
@@ -40,10 +42,18 @@ export default function IncomeHistory({ period, onPeriodChange }: Props) {
             </View>
             <View style={styles.amountColumn}>
               <Text style={styles.amount}>{formatRupiah(item.amount)}</Text>
-              <View style={styles.detailButton}>
+              <Pressable
+                style={styles.detailButton}
+                onPress={() =>
+                  router.push({ pathname: "/rincian-pendapatan/[id]", params: { id: item.id } })
+                }
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={`Lihat rincian pendapatan ${item.dateLabel}`}
+              >
                 <Text style={styles.detailText}>Lihat Rincian</Text>
                 <Text style={styles.detailArrow}>›</Text>
-              </View>
+              </Pressable>
             </View>
           </View>
         ))}
