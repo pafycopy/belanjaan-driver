@@ -50,6 +50,9 @@ export default function RootLayout() {
         <Stack.Screen name="isi-saldo-berhasil" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen name="order/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="daftar-pesanan" options={{ headerShown: false }} />
+        <Stack.Screen name="bukti-pesanan/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="selesaikan-pesanan" options={{ headerShown: false }} />
+        <Stack.Screen name="serah-terima/[id]" options={{ headerShown: false }} />
       </Stack>
     </>
   );

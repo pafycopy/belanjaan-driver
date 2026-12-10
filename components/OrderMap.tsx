@@ -18,6 +18,8 @@ type Props = {
    * Kalau kosong, tidak ada garis yang digambar.
    */
   routeCoordinates?: Coordinate[];
+  /** Tujuan saat ini. "dropoff" = peta fokus ke posisi driver + rumah customer (tanpa pasar). */
+  target?: "pickup" | "dropoff";
 };
 
 // Tanda titik antar berisi angka urutan pengantaran
@@ -49,7 +51,7 @@ function NumberedMarker({ coordinate, number, title, description }: {
   );
 }
 
-export default function OrderMap({ orders = [], pickupLabel, routeCoordinates }: Props) {
+export default function OrderMap({ orders = [], pickupLabel, routeCoordinates, target = "pickup" }: Props) {
   const mapRef = useRef<MapView>(null);
   const { height } = useWindowDimensions();
   const gpsStatus = useDriverStore((state) => state.gpsStatus);
@@ -75,7 +77,7 @@ export default function OrderMap({ orders = [], pickupLabel, routeCoordinates }:
   // Semua titik yang harus terlihat di peta
   const points: Coordinate[] = [
     ...(driverPos ? [driverPos] : []),
-    ...(pickup?.coordinate ? [pickup.coordinate] : []),
+    ...(pickup?.coordinate && target === "pickup" ? [pickup.coordinate] : []),
     ...dropoffs.map((order) => order.dropoff.coordinate as Coordinate),
     ...(routeCoordinates ?? []),
   ];

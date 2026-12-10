@@ -1,7 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import { Alert, Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
 import { fonts } from "../constants/typography";
 import { useActiveOrderStore } from "../store/activeOrderStore";
@@ -14,21 +13,12 @@ export default function OrderListScreen() {
   const router = useRouter();
   const orders = useActiveOrderStore((state) => state.orders);
   const proofs = useActiveOrderStore((state) => state.proofs);
-  const setProof = useActiveOrderStore((state) => state.setProof);
 
-  const uploadProof = async (orderId: string) => {
-    try {
-      const permission = await ImagePicker.requestCameraPermissionsAsync();
-      if (!permission.granted) {
-        Alert.alert("Izin kamera diperlukan", "Aktifkan izin kamera untuk mengunggah bukti.");
-        return;
-      }
-      const result = await ImagePicker.launchCameraAsync({ quality: 0.7 });
-      if (!result.canceled) setProof(orderId, result.assets[0].uri);
-    } catch {
-      Alert.alert("Gagal membuka kamera", "Coba lagi sebentar.");
-    }
-  };
+  // Upload Bukti membuka halaman ambil foto. Foto baru tersimpan setelah dikonfirmasi di sana.
+  const openProof = (orderId: string) => router.push(`/bukti-pesanan/${orderId}`);
+
+  // Double order: setelah semua bukti terkonfirmasi, driver lanjut ke Selesaikan Pesanan
+  const allConfirmed = orders.length > 1 && orders.every((order) => proofs[order.id]);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -68,7 +58,7 @@ export default function OrderListScreen() {
                   {proof ? <Image source={{ uri: proof }} style={styles.thumb} /> : null}
 
                   <Pressable
-                    onPress={() => uploadProof(order.id)}
+                    onPress={() => openProof(order.id)}
                     style={({ pressed }) => [styles.uploadButton, pressed && styles.pressed]}
                     accessibilityRole="button"
                     accessibilityLabel={`${proof ? "Ganti" : "Upload"} bukti pesanan ${order.id}`}
@@ -86,6 +76,18 @@ export default function OrderListScreen() {
           })
         )}
       </ScrollView>
+
+      {allConfirmed ? (
+        <View style={styles.footer}>
+          <Pressable
+            onPress={() => router.push("/selesaikan-pesanan")}
+            style={({ pressed }) => [styles.nextButton, pressed && styles.pressed]}
+            accessibilityRole="button"
+          >
+            <Text style={styles.nextText}>Selesaikan Pesanan</Text>
+          </Pressable>
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -125,5 +127,8 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.7 },
   uploadText: { fontFamily: fonts.medium, fontSize: 10, color: colors.textPrimary },
+  footer: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 18, borderTopWidth: 1, borderTopColor: colors.divider, backgroundColor: colors.white },
+  nextButton: { backgroundColor: "#f58f29", borderRadius: 12, paddingVertical: 14, alignItems: "center" },
+  nextText: { fontFamily: fonts.semiBold, fontSize: 13, color: colors.white },
   line: { height: 1, backgroundColor: LINE_COLOR, marginTop: 2 },
 });

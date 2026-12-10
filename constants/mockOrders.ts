@@ -12,6 +12,8 @@ export const MOCK_INCOMING_ORDER: IncomingOrder = {
   id: "BP-1",
   sequence: 1,
   fare: 10_000,
+  distanceKm: 1.8,
+  bonus: 2_000,
   pickup: {
     name: "Toko BelanjaanPasar",
     address: "Blok D12 Pasar Alfa Indah",
@@ -30,6 +32,10 @@ export const MOCK_INCOMING_ORDER: IncomingOrder = {
     pickupName: "Toko Mas Rizal - Blok D12 Pasar Alfa Indah",
     pickupAddress: "Jl. Alfa Indah Raya No. 4, Kembangan",
     dropoffAddress: "Komplek Grand Surya Blok C No. 12, Kel. Sukamaju",
+    items: [
+      { name: "2 Ekor Ayam Pejantan", price: 30_000 },
+      { name: "1 kg Fillet Dada Segar", price: 25_000 },
+    ],
   },
 };
 
@@ -41,6 +47,8 @@ export const MOCK_DOUBLE_ORDER: IncomingOrder[] = [
     id: "BP-2",
     sequence: 2,
     fare: 13_000,
+    distanceKm: 2.4,
+    bonus: 3_000,
     pickup: {
       name: "Toko BelanjaanPasar",
       address: "Blok D12 Pasar Alfa Indah",
@@ -58,6 +66,11 @@ export const MOCK_DOUBLE_ORDER: IncomingOrder[] = [
       pickupName: "Toko Mas Rizal - Blok D12 Pasar Alfa Indah",
       pickupAddress: "Jl. Alfa Indah Raya No. 4, Kembangan",
       dropoffAddress: "Perumahan Mega Asri Blok F No. 5, Kembangan Selatan",
+      items: [
+        { name: "1 kg Cabai Rawit Merah", price: 45_000 },
+        { name: "2 kg Bawang Merah", price: 60_000 },
+        { name: "1 Ikat Kangkung", price: 5_000 },
+      ],
     },
   },
 ];
