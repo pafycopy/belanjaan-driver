@@ -73,6 +73,7 @@ export default function ActiveOrderView({
   const router = useRouter();
   const { height } = useWindowDimensions();
   const orders = useActiveOrderStore((state) => state.orders);
+  const completedIds = useActiveOrderStore((state) => state.completedIds);
 
   // --- Sheet bisa digeser naik/turun ---
   // Bagian atas sheet (handle sampai "Rute Pesanan") bisa ditarik. Footer (biaya + tombol)
@@ -146,7 +147,12 @@ export default function ActiveOrderView({
     );
   }
 
-  const first = orders[0];
+  // Pesanan yang sedang dikerjakan paling atas; yang sudah selesai diantar turun ke bawah
+  const sortedOrders = [...orders].sort(
+    (a, b) => Number(!!completedIds[a.id]) - Number(!!completedIds[b.id]),
+  );
+  const pendingOrders = sortedOrders.filter((order) => !completedIds[order.id]);
+  const first = sortedOrders[0];
   const isBatch = orders.length > 1;
   const totalFare = orders.reduce((sum, order) => sum + order.fare, 0);
   const pickupName = first.detail?.pickupName ?? first.pickup.name;
@@ -176,7 +182,7 @@ export default function ActiveOrderView({
       <Header title={title} onBack={() => router.back()} />
 
       <View style={styles.mapArea}>
-        <OrderMap orders={orders} pickupLabel={pickupName} target={routeTarget} />
+        <OrderMap orders={pendingOrders.length > 0 ? pendingOrders : sortedOrders} pickupLabel={pickupName} target={routeTarget} />
       </View>
 
       <Animated.View
@@ -233,15 +239,16 @@ export default function ActiveOrderView({
           persistentScrollbar={isBatch}
           nestedScrollEnabled
         >
-          {orders.map((order) => (
-            <OrderRouteSection
-              key={order.id}
-              order={order}
-              showSequence={isBatch}
-              copyableCode={copyableCode}
-              activeStop={activeStop}
-              dropoffFirst={dropoffFirst}
-            />
+          {sortedOrders.map((order) => (
+            <View key={order.id} style={completedIds[order.id] ? styles.doneOrder : undefined}>
+              <OrderRouteSection
+                order={order}
+                showSequence={isBatch}
+                copyableCode={copyableCode}
+                activeStop={activeStop}
+                dropoffFirst={dropoffFirst}
+              />
+            </View>
           ))}
         </ScrollView>
       </Animated.View>
@@ -322,6 +329,7 @@ const styles = StyleSheet.create({
   fareValue: { fontFamily: fonts.extraBold, fontSize: 20, color: colors.primaryDark },
   pickUpButton: { flex: 1, maxWidth: 180, backgroundColor: ACTION_ORANGE, borderRadius: 12, paddingVertical: 14, alignItems: "center" },
   pickUpButtonFull: { maxWidth: undefined },
+  doneOrder: { opacity: 0.45 },
   pickUpButtonGreen: { backgroundColor: colors.primaryDark },
   pickUpText: { fontFamily: fonts.semiBold, fontSize: 13, color: colors.white },
 });

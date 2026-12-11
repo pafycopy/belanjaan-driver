@@ -69,7 +69,15 @@ export default function HandoverProofScreen() {
   // Pesanan lain (double order) yang belum diantar setelah yang ini
   const nextOrder = orders.find((item) => item.id !== order.id && !completedIds[item.id]);
 
-  const commission = order.fare + (order.bonus ?? 0);
+  // Double/triple order: rincian komisi baru tampil di pesanan terakhir, langsung dijumlahkan semua
+  const isLast = !nextOrder;
+  const totalFare = orders.reduce((sum, item) => sum + item.fare, 0);
+  const totalBonus = orders.reduce((sum, item) => sum + (item.bonus ?? 0), 0);
+  const totalKm = orders.reduce((sum, item) => sum + (item.distanceKm ?? 0), 0);
+  const commission = totalFare + totalBonus;
+  const orderCodes = orders.length > 1 && isLast
+    ? orders.map((item) => `#${item.id}`).join(" · ")
+    : `#${order.id}`;
 
   const takePhoto = async () => {
     try {
@@ -114,10 +122,10 @@ export default function HandoverProofScreen() {
     clearTimer.current = setTimeout(clear, 600);
   };
 
+  // Kembali ke layar Selesaikan Pesanan (tahap mengantar) untuk pesanan berikutnya
   const goNext = () => {
-    if (!nextOrder) return;
     setStage(null);
-    router.replace(`/serah-terima/${nextOrder.id}`);
+    router.back();
   };
 
   return (
@@ -257,40 +265,44 @@ export default function HandoverProofScreen() {
 
               <View style={styles.orderPill}>
                 <MaterialCommunityIcons name="moped" size={11} color={colors.primaryDark} />
-                <Text style={styles.orderPillText}>PESANAN #{order.id}</Text>
+                <Text style={styles.orderPillText}>PESANAN {orderCodes}</Text>
               </View>
 
               <Text style={styles.doneTitle}>Pengantaran Selesai!</Text>
               <Text style={styles.doneSub}>Terima kasih telah menjaga pesanan sampai tepat waktu</Text>
 
-              <View style={styles.targetRow}>
-                <View style={styles.targetLeft}>
-                  <MaterialCommunityIcons name="check" size={14} color={colors.primaryDark} />
-                  <Text style={styles.targetLabel}>Target Order</Text>
-                </View>
-                <Text style={styles.targetValue}>
-                  {MOCK_COMPLETED_TODAY} / {DAILY_ORDER_TARGET} Selesai
-                </Text>
-              </View>
+              {isLast ? (
+                <>
+                  <View style={styles.targetRow}>
+                    <View style={styles.targetLeft}>
+                      <MaterialCommunityIcons name="check" size={14} color={colors.primaryDark} />
+                      <Text style={styles.targetLabel}>Target Order</Text>
+                    </View>
+                    <Text style={styles.targetValue}>
+                      {MOCK_COMPLETED_TODAY} / {DAILY_ORDER_TARGET} Selesai
+                    </Text>
+                  </View>
 
-              <View style={styles.commissionCard}>
-                <View style={styles.commissionTop}>
-                  <View>
-                    <Text style={styles.commissionLabel}>Total Komisi Diterima</Text>
-                    <Text style={styles.commissionValue}>{formatRp(commission)}</Text>
+                  <View style={styles.commissionCard}>
+                    <View style={styles.commissionTop}>
+                      <View>
+                        <Text style={styles.commissionLabel}>Total Komisi Diterima</Text>
+                        <Text style={styles.commissionValue}>{formatRp(commission)}</Text>
+                      </View>
+                      <View style={styles.walletBadge}>
+                        <MaterialCommunityIcons name="wallet-outline" size={11} color={colors.primaryDark} />
+                        <Text style={styles.walletBadgeText}>Masuk ke Dompet</Text>
+                      </View>
+                    </View>
+                    <View style={styles.commissionDivider} />
+                    <CommissionRow
+                      label={`Ongkir${totalKm > 0 ? ` (${totalKm.toFixed(1)} km)` : ""}`}
+                      amount={totalFare}
+                    />
+                    <CommissionRow label="Bonus Insentif" amount={totalBonus} />
                   </View>
-                  <View style={styles.walletBadge}>
-                    <MaterialCommunityIcons name="wallet-outline" size={11} color={colors.primaryDark} />
-                    <Text style={styles.walletBadgeText}>Masuk ke Dompet</Text>
-                  </View>
-                </View>
-                <View style={styles.commissionDivider} />
-                <CommissionRow
-                  label={`Ongkir${order.distanceKm ? ` (${order.distanceKm.toFixed(1)} km)` : ""}`}
-                  amount={order.fare}
-                />
-                <CommissionRow label="Bonus Insentif" amount={order.bonus ?? 0} />
-              </View>
+                </>
+              ) : null}
 
               {nextOrder ? (
                 <Pressable
