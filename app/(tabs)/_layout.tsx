@@ -1,10 +1,18 @@
 import { View } from "react-native";
-import { Tabs, useRouter } from "expo-router";
+import { Redirect, Tabs, useRouter } from "expo-router";
 import AppHeader from "../../components/AppHeader";
 import TopTabs from "../../components/TopTabs";
 import { useGpsStatus } from "../../hooks/useGpsStatus";
+import { useAuthStore } from "../../store/authStore";
 
+// Belum masuk -> arahkan ke halaman awal (login/daftar)
 export default function TabsLayout() {
+  const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
+  if (!isLoggedIn) return <Redirect href="/welcome" />;
+  return <TabsContent />;
+}
+
+function TabsContent() {
   const router = useRouter();
   useGpsStatus();
 
