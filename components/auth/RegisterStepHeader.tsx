@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../../constants/colors";
 import { fonts } from "../../constants/typography";
 
@@ -8,8 +9,10 @@ export const REGISTER_TOTAL_STEPS = 5;
 
 // Judul di atas layar daftar (default "BelanjaanDriver"). Tombol kembali hanya muncul kalau onBack diisi.
 export function RegisterTopBar({ onBack, title = "BelanjaanDriver" }: { onBack?: () => void; title?: string }) {
+  // Jarak atas mengikuti tinggi status bar / lubang kamera perangkat, supaya judul tidak terhalang
+  const insets = useSafeAreaInsets();
   return (
-    <View style={styles.topBar}>
+    <View style={[styles.topBar, { paddingTop: Math.max(insets.top, 28) + 8 }]}>
       {onBack ? (
         <Pressable
           onPress={onBack}
@@ -60,7 +63,7 @@ export function StepTitle({ step, title, subtitle }: { step: number; title: stri
 }
 
 const styles = StyleSheet.create({
-  topBar: { paddingTop: 28, paddingBottom: 10, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
+  topBar: { paddingBottom: 10, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   back: { position: "absolute", left: 10, bottom: 6, width: 32, height: 32, alignItems: "flex-start", justifyContent: "center" },
   brand: { fontFamily: fonts.bold, fontSize: 13, color: colors.textPrimary },
 

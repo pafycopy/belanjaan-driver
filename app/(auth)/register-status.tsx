@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { RegisterTopBar, StepProgress } from "../../components/auth/RegisterStepHeader";
 import { colors } from "../../constants/colors";
@@ -53,6 +54,7 @@ const ITEM_ICON: Record<string, "account-check-outline" | "card-account-details-
 export default function RegisterStatusScreen() {
   const fullName = useRegisterStore((state) => state.personal.fullName);
   const submittedAt = useRegisterStore((state) => state.submittedAt);
+  const router = useRouter();
 
   const [refreshing, setRefreshing] = useState(false);
 
@@ -76,6 +78,15 @@ export default function RegisterStatusScreen() {
     // TODO: ambil status terbaru dari backend
     setTimeout(() => {
       setRefreshing(false);
+      const result = useRegisterStore.getState().reviewStatus;
+      if (result === "approved") {
+        router.replace("/register-disetujui");
+        return;
+      }
+      if (result === "rejected") {
+        router.replace("/register-ditolak");
+        return;
+      }
       Alert.alert("Status belum berubah", "Pendaftaranmu masih ditinjau admin. Coba cek lagi nanti.");
     }, 1200);
   };
@@ -186,6 +197,30 @@ export default function RegisterStatusScreen() {
           )}
           <Text style={styles.refreshText}>{refreshing ? "Memeriksa..." : "Cek Ulang Status Berkala"}</Text>
         </Pressable>
+
+        {/* TODO(DEV): hapus setelah status disetujui datang dari backend */}
+        <Pressable
+          style={styles.devButton}
+          onPress={() => {
+            useRegisterStore.getState().approve();
+            router.replace("/register-disetujui");
+          }}
+          accessibilityRole="button"
+        >
+          <MaterialCommunityIcons name="flask-outline" size={14} color={colors.white} />
+          <Text style={styles.devText}>DEV: Simulasi Disetujui Admin</Text>
+        </Pressable>
+        <Pressable
+          style={styles.devButton}
+          onPress={() => {
+            useRegisterStore.getState().reject();
+            router.replace("/register-ditolak");
+          }}
+          accessibilityRole="button"
+        >
+          <MaterialCommunityIcons name="flask-outline" size={14} color={colors.white} />
+          <Text style={styles.devText}>DEV: Simulasi Ditolak Admin</Text>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -234,5 +269,7 @@ const styles = StyleSheet.create({
   noteText: { flex: 1, fontFamily: fonts.regular, fontSize: 10, color: colors.textSecondary },
 
   refreshButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: colors.white, borderRadius: 12, paddingVertical: 13 },
+  devButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, backgroundColor: colors.textPrimary, borderRadius: 20, paddingVertical: 10, opacity: 0.85 },
+  devText: { fontFamily: fonts.medium, fontSize: 10.5, color: colors.white },
   refreshText: { fontFamily: fonts.semiBold, fontSize: 11.5, color: colors.primaryDark },
 });

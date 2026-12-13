@@ -19,3 +19,14 @@ export const MOCK_ESTIMATE = "Hari ini sebelum pukul 13:00 WIB";
 
 // Catatan dari admin; kosong kalau belum ada
 export const MOCK_ADMIN_NOTE = "";
+
+// SEMENTARA: ID driver dan dokumen yang divalidasi muncul di halaman "Verifikasi Disetujui".
+// Nanti dari backend.
+export const MOCK_DRIVER_ID = "#SM-DRV-88219";
+
+export const APPROVED_DOCUMENTS = [
+  { id: "personal", title: "Data Pribadi" },
+  { id: "identity", title: "Dokumen Identitas" },
+  { id: "license", title: "Dokumen SIM" },
+  { id: "vehicle", title: "Data Kendaraan" },
+] as const;
