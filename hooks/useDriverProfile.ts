@@ -1,8 +1,9 @@
 import { DRIVER_PROFILE, type DriverProfile } from "../constants/profile";
+import { useProfileStore, type EditableProfile } from "../store/profileStore";
 import { useRegisterStore } from "../store/registerStore";
 
 // "81234567890" -> "0812-3456-7890"
-function formatPhone(digits: string) {
+export function formatPhone(digits: string) {
   return `0${digits}`.replace(/(\d{4})(?=\d)/g, "$1-");
 }
 
@@ -11,31 +12,70 @@ function yearOf(date?: string) {
   return date && date.length >= 4 ? date.slice(-4) : "-";
 }
 
-// Profil driver untuk halaman Profil.
-// Kalau driver mendaftar lewat alur registrasi, datanya diambil dari sana.
-// Kalau belum ada data pendaftaran (mis. login akun lama), SEMENTARA memakai data contoh
-// sampai backend menyediakan profil asli.
-export function useDriverProfile(): DriverProfile {
+// Data dasar kalau belum ada data pendaftaran (mis. login akun lama).
+// SEMENTARA data contoh, sampai backend menyediakan profil asli.
+const MOCK_EDITABLE: EditableProfile = {
+  name: "Budi Santoso",
+  phone: "81298432211",
+  avatarUri: null,
+  vehicle: { brand: "Honda", model: "Vario 160 CBS", color: "Hitam", plate: "B 4821 TZF", year: "2022" },
+};
+
+// Data profil yang bisa diedit: dasar (pendaftaran atau contoh) + perubahan dari layar edit.
+export function useEditableProfile(): EditableProfile {
   const personal = useRegisterStore((state) => state.personal);
   const vehicle = useRegisterStore((state) => state.vehicle);
+  const edits = useProfileStore((state) => state.edits);
+
+  const base: EditableProfile = personal.fullName
+    ? {
+        name: personal.fullName,
+        phone: personal.phone,
+        avatarUri: null,
+        vehicle: { brand: vehicle.brand, model: vehicle.model, color: vehicle.color, plate: vehicle.plate, year: vehicle.year },
+      }
+    : MOCK_EDITABLE;
+
+  return {
+    name: edits.name ?? base.name,
+    phone: edits.phone ?? base.phone,
+    avatarUri: edits.avatarUri !== undefined ? edits.avatarUri : base.avatarUri,
+    vehicle: edits.vehicle ?? base.vehicle,
+  };
+}
+
+// Profil driver untuk halaman Profil.
+export function useDriverProfile(): DriverProfile {
+  const editable = useEditableProfile();
+  const registered = useRegisterStore((state) => !!state.personal.fullName);
   const sim = useRegisterStore((state) => state.sim);
   const revision = useRegisterStore((state) => state.revision);
   const reviewStatus = useRegisterStore((state) => state.reviewStatus);
 
-  if (!personal.fullName) return DRIVER_PROFILE;
+  const v = editable.vehicle;
+  const vehicleName =
+    [`${v.brand} ${v.model}`.trim(), v.color ? `(${v.color})` : ""].filter(Boolean).join(" ") || "-";
 
-  const approved = reviewStatus === "approved";
-  const vehicleName = [`${vehicle.brand} ${vehicle.model}`.trim(), vehicle.color ? `(${vehicle.color})` : ""]
-    .filter(Boolean)
-    .join(" ");
+  const common = {
+    name: editable.name,
+    phone: formatPhone(editable.phone),
+    phoneActive: true,
+    avatarUrl: editable.avatarUri ?? undefined,
+    vehicle: { name: vehicleName, plate: v.plate || "-" },
+    vehicleYear: v.year || "-",
+  };
+
+  if (!registered) {
+    return { ...DRIVER_PROFILE, ...common };
+  }
 
   return {
-    name: personal.fullName,
-    phone: formatPhone(personal.phone),
-    phoneActive: true,
-    vehicle: { name: vehicleName || "-", plate: vehicle.plate || "-" },
-    simStatus: { label: "SIM C Driver", verified: approved, expiryYear: yearOf(revision?.simExpiry ?? sim.simExpiry) },
-    taxStatus: { label: "Pajak / STNK", active: approved, expiryYear: yearOf(revision?.taxExpiry) },
+    ...common,
+    simStatus: {
+      label: "SIM C Driver",
+      verified: reviewStatus === "approved",
+      expiryYear: yearOf(revision?.simExpiry ?? sim.simExpiry),
+    },
     // Driver baru belum punya riwayat
     rating: 0,
     ratingCount: 0,

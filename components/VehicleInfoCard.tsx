@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { colors } from "../constants/colors";
 import { fonts } from "../constants/typography";
@@ -6,9 +6,10 @@ import type { DriverProfile } from "../constants/profile";
 
 type Props = {
   profile: DriverProfile;
+  onEdit?: () => void;
 };
 
-export default function VehicleInfoCard({ profile }: Props) {
+export default function VehicleInfoCard({ profile, onEdit }: Props) {
   return (
     <View style={styles.card}>
       <View style={styles.topRow}>
@@ -24,8 +25,21 @@ export default function VehicleInfoCard({ profile }: Props) {
           </View>
         </View>
 
-        <View style={styles.platePill}>
-          <Text style={styles.plateText}>{profile.vehicle.plate}</Text>
+        <View style={styles.rightRow}>
+          <View style={styles.platePill}>
+            <Text style={styles.plateText}>{profile.vehicle.plate}</Text>
+          </View>
+          {onEdit ? (
+            <Pressable
+              onPress={onEdit}
+              hitSlop={8}
+              style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
+              accessibilityRole="button"
+              accessibilityLabel="Edit data kendaraan"
+            >
+              <MaterialCommunityIcons name="pencil" size={14} color={colors.primary} />
+            </Pressable>
+          ) : null}
         </View>
       </View>
 
@@ -43,13 +57,10 @@ export default function VehicleInfoCard({ profile }: Props) {
 
         <View style={styles.statusBox}>
           <View style={styles.statusLabelRow}>
-            <MaterialCommunityIcons name="file-check-outline" size={14} color={colors.textMuted} />
-            <Text style={styles.statusLabel}>{profile.taxStatus.label}</Text>
+            <MaterialCommunityIcons name="calendar-blank-outline" size={14} color={colors.textMuted} />
+            <Text style={styles.statusLabel}>Tahun Kendaraan</Text>
           </View>
-          <Text style={styles.statusValueOk}>
-            {profile.taxStatus.active ? "Aktif" : "Tidak Aktif"}{" "}
-            <Text style={styles.statusMuted}>(s/d {profile.taxStatus.expiryYear})</Text>
-          </Text>
+          <Text style={styles.statusValueOk}>{profile.vehicleYear}</Text>
         </View>
       </View>
     </View>
@@ -70,6 +81,9 @@ const styles = StyleSheet.create({
   },
   title: { fontFamily: fonts.semiBold, fontSize: 13, color: colors.textPrimary },
   vehicleName: { fontFamily: fonts.regular, fontSize: 11.5, color: colors.textMuted, maxWidth: 190 },
+  rightRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  editButton: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.successBg, alignItems: "center", justifyContent: "center" },
+  pressed: { opacity: 0.7 },
   platePill: {
     backgroundColor: colors.successBg,
     borderRadius: 8,

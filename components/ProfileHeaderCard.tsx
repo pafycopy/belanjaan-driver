@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { colors } from "../constants/colors";
 import { fonts } from "../constants/typography";
@@ -6,9 +6,10 @@ import type { DriverProfile } from "../constants/profile";
 
 type Props = {
   profile: DriverProfile;
+  onEdit?: () => void;
 };
 
-export default function ProfileHeaderCard({ profile }: Props) {
+export default function ProfileHeaderCard({ profile, onEdit }: Props) {
   return (
     <View style={styles.card}>
       {profile.avatarUrl ? (
@@ -33,6 +34,18 @@ export default function ProfileHeaderCard({ profile }: Props) {
           ) : null}
         </View>
       </View>
+
+      {onEdit ? (
+        <Pressable
+          onPress={onEdit}
+          hitSlop={8}
+          style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
+          accessibilityRole="button"
+          accessibilityLabel="Edit profil"
+        >
+          <MaterialCommunityIcons name="pencil" size={16} color={colors.primary} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -61,6 +74,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  editButton: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.successBg, alignItems: "center", justifyContent: "center" },
+  pressed: { opacity: 0.7 },
   info: { flex: 1, gap: 4 },
   name: { fontFamily: fonts.bold, fontSize: 17, color: colors.textPrimary },
   phoneRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 },

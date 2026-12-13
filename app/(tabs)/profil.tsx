@@ -12,6 +12,7 @@ import { useActiveOrderStore } from "../../store/activeOrderStore";
 import { useAuthStore } from "../../store/authStore";
 import { useDriverStore } from "../../store/driverStore";
 import { useLoginFlowStore } from "../../store/loginFlowStore";
+import { useProfileStore } from "../../store/profileStore";
 import { useRegisterStore } from "../../store/registerStore";
 
 export default function ProfilScreen() {
@@ -32,6 +33,7 @@ export default function ProfilScreen() {
     useLoginFlowStore.getState().reset();
     logout();
     useRegisterStore.getState().reset();
+    useProfileStore.getState().reset();
     router.replace("/welcome");
   };
 
@@ -48,8 +50,8 @@ export default function ProfilScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <ProfileHeaderCard profile={profile} />
-      <VehicleInfoCard profile={profile} />
+      <ProfileHeaderCard profile={profile} onEdit={() => router.push("/edit-profil")} />
+      <VehicleInfoCard profile={profile} onEdit={() => router.push("/edit-kendaraan")} />
       <ProfileStatsRow
         rating={profile.rating}
         ratingCount={profile.ratingCount}

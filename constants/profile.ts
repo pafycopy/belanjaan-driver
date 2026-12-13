@@ -13,11 +13,7 @@ export type DriverProfile = {
     verified: boolean;
     expiryYear: string;
   };
-  taxStatus: {
-    label: string; // "Pajak / STNK"
-    active: boolean;
-    expiryYear: string;
-  };
+  vehicleYear: string; // tahun pembuatan kendaraan, mis. "2022"
   rating: number;
   ratingCount: number;
   successDeliveries: number;
@@ -29,7 +25,7 @@ export const DRIVER_PROFILE: DriverProfile = {
   phoneActive: true,
   vehicle: { name: "Honda Vario 160 CBS (Hitam)", plate: "B 4821 TZF" },
   simStatus: { label: "SIM C Driver", verified: true, expiryYear: "2027" },
-  taxStatus: { label: "Pajak / STNK", active: true, expiryYear: "2026" },
+  vehicleYear: "2022",
   rating: 4.98,
   ratingCount: 1420,
   successDeliveries: 3284,
