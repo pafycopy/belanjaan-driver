@@ -10,33 +10,66 @@ type Props = {
   disabled?: boolean;
 };
 
-// Keypad angka 0-9 + hapus, dipakai di layar Atur PIN & Konfirmasi PIN
+// Keypad angka 0-9 + hapus, dipakai di layar Atur PIN & Konfirmasi PIN.
+// Tampil sebagai panel putih melengkung di bawah, dengan tombol angka bulat.
 export default function PinKeypad({ onKeyPress, disabled }: Props) {
   return (
-    <View style={styles.pad}>
-      {KEYS.map((key, index) => (
-        <Pressable
-          key={index}
-          style={({ pressed }) => [styles.key, pressed && key !== "" && styles.keyPressed]}
-          onPress={() => onKeyPress(key)}
-          disabled={key === "" || disabled}
-          accessibilityRole={key === "" ? undefined : "button"}
-          accessibilityLabel={key === "del" ? "Hapus" : key || undefined}
-        >
-          {key === "del" ? (
-            <MaterialCommunityIcons name="backspace-outline" size={22} color={colors.textPrimary} />
-          ) : (
-            <Text style={styles.keyText}>{key}</Text>
-          )}
-        </Pressable>
-      ))}
+    <View style={styles.sheet}>
+      <View style={styles.grip} />
+      <View style={styles.pad}>
+        {KEYS.map((key, index) => (
+          <Pressable
+            key={index}
+            style={styles.cell}
+            onPress={() => onKeyPress(key)}
+            disabled={key === "" || disabled}
+            accessibilityRole={key === "" ? undefined : "button"}
+            accessibilityLabel={key === "del" ? "Hapus" : key || undefined}
+          >
+            {({ pressed }) =>
+              key === "" ? null : key === "del" ? (
+                <View style={[styles.round, styles.roundPlain, pressed && styles.roundPressed]}>
+                  <MaterialCommunityIcons name="backspace-outline" size={22} color={colors.textPrimary} />
+                </View>
+              ) : (
+                <View style={[styles.round, pressed && styles.roundPressed]}>
+                  <Text style={styles.keyText}>{key}</Text>
+                </View>
+              )
+            }
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  sheet: {
+    backgroundColor: colors.white,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingTop: 10,
+    paddingBottom: 12,
+    paddingHorizontal: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: -4 },
+    elevation: 10,
+  },
+  grip: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, backgroundColor: colors.segmentBorder, marginBottom: 6 },
   pad: { flexDirection: "row", flexWrap: "wrap" },
-  key: { width: "33.333%", height: 62, alignItems: "center", justifyContent: "center" },
-  keyPressed: { backgroundColor: "rgba(0,0,0,0.05)", borderRadius: 32 },
+  cell: { width: "33.333%", height: 70, alignItems: "center", justifyContent: "center" },
+  round: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: colors.incomeTint,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  roundPlain: { backgroundColor: "transparent" },
+  roundPressed: { backgroundColor: colors.successBg },
   keyText: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 24 },
 });

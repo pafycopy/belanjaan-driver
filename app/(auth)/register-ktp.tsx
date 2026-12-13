@@ -149,7 +149,7 @@ export default function RegisterKtpScreen() {
     }
 
     setIdentity({ nik, ktpUri, selfieUri });
-    router.push("/register-motor");
+    router.push("/register-sim");
   };
 
   return (

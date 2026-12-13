@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../../constants/colors";
 import { fonts } from "../../constants/typography";
 
-// 1 Data pribadi, 2 KTP, 3 SIM (belum dibuat), 4 Motor & STNK, 5 Status pengajuan
+// 1 Data pribadi, 2 KTP, 3 SIM, 4 Motor & STNK, 5 Status pengajuan
 export const REGISTER_TOTAL_STEPS = 5;
 
 // Judul di atas layar daftar (default "BelanjaanDriver"). Tombol kembali hanya muncul kalau onBack diisi.

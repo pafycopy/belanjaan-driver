@@ -1,14 +1,23 @@
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet } from "react-native";
+import { useRouter } from "expo-router";
 import LogoutButton from "../../components/LogoutButton";
 import ProfileHeaderCard from "../../components/ProfileHeaderCard";
 import ProfileInfoList from "../../components/ProfileInfoList";
 import ProfileStatsRow from "../../components/ProfileStatsRow";
 import VehicleInfoCard from "../../components/VehicleInfoCard";
 import { colors } from "../../constants/colors";
-import { DRIVER_PROFILE } from "../../constants/profile";
+import { useDriverProfile } from "../../hooks/useDriverProfile";
+import { useActiveOrderStore } from "../../store/activeOrderStore";
+import { useAuthStore } from "../../store/authStore";
+import { useDriverStore } from "../../store/driverStore";
+import { useLoginFlowStore } from "../../store/loginFlowStore";
+import { useRegisterStore } from "../../store/registerStore";
 
 export default function ProfilScreen() {
+  const router = useRouter();
+  const profile = useDriverProfile();
+  const logout = useAuthStore((state) => state.logout);
   const [autoAccept, setAutoAccept] = useState(false);
 
   const handleMenuPress = (key: string) => {
@@ -16,10 +25,20 @@ export default function ProfilScreen() {
     console.log("menu ditekan:", key);
   };
 
+  // Keluar: matikan status online, bersihkan data sesi, lalu kembali ke halaman awal
+  const doLogout = () => {
+    useDriverStore.getState().setOnline(false);
+    useActiveOrderStore.getState().clear();
+    useLoginFlowStore.getState().reset();
+    logout();
+    useRegisterStore.getState().reset();
+    router.replace("/welcome");
+  };
+
   const handleLogout = () => {
     Alert.alert("Log Out", "Yakin ingin keluar dari akun ini?", [
       { text: "Batal", style: "cancel" },
-      { text: "Log Out", style: "destructive", onPress: () => console.log("logout") },
+      { text: "Log Out", style: "destructive", onPress: doLogout },
     ]);
   };
 
@@ -29,12 +48,12 @@ export default function ProfilScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <ProfileHeaderCard profile={DRIVER_PROFILE} />
-      <VehicleInfoCard profile={DRIVER_PROFILE} />
+      <ProfileHeaderCard profile={profile} />
+      <VehicleInfoCard profile={profile} />
       <ProfileStatsRow
-        rating={DRIVER_PROFILE.rating}
-        ratingCount={DRIVER_PROFILE.ratingCount}
-        successDeliveries={DRIVER_PROFILE.successDeliveries}
+        rating={profile.rating}
+        ratingCount={profile.ratingCount}
+        successDeliveries={profile.successDeliveries}
       />
       <ProfileInfoList
         autoAccept={autoAccept}

@@ -29,7 +29,7 @@ function formatPhone(digits: string): string {
   return parts.join("-");
 }
 
-// Ambil angka saja, buang 0 / 62 di depan karena sudah ada prefix +62
+// Ambil angka saja, buang 0 / 62 di depan (nomor disimpan tanpa kode negara)
 function cleanPhone(raw: string): string {
   let digits = raw.replace(/\D/g, "");
   if (digits.startsWith("62")) digits = digits.slice(2);
@@ -69,6 +69,7 @@ export default function LoginScreen() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          <View>
           <View style={styles.brand}>
             <Image source={logo} style={styles.logo} resizeMode="contain" accessibilityLabel="Logo BelanjaanDriver" />
           </View>
@@ -78,24 +79,19 @@ export default function LoginScreen() {
 
           <View style={styles.card}>
             <Text style={styles.label}>Masukkan No.HP</Text>
-            <View style={styles.phoneRow}>
-              <View style={[styles.prefix, error && styles.inputError]}>
-                <Text style={styles.prefixText}>+62</Text>
-              </View>
-              <TextInput
-                style={[styles.input, error && styles.inputError]}
-                value={formatPhone(phone)}
-                onChangeText={(value) => {
-                  setLocalPhone(cleanPhone(value));
-                  setError(undefined);
-                }}
-                placeholder="Ketik disini"
-                placeholderTextColor={colors.disabled}
-                keyboardType="phone-pad"
-                autoComplete="tel"
-                maxLength={14}
-              />
-            </View>
+            <TextInput
+              style={[styles.input, error && styles.inputError]}
+              value={formatPhone(phone)}
+              onChangeText={(value) => {
+                setLocalPhone(cleanPhone(value));
+                setError(undefined);
+              }}
+              placeholder="Ketik disini"
+              placeholderTextColor={colors.disabled}
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              maxLength={14}
+            />
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
 
             <Pressable
@@ -129,10 +125,11 @@ export default function LoginScreen() {
               </Text>
             </View>
           </View>
+          </View>
 
           <View style={styles.footer}>
             <View style={styles.secureRow}>
-              <MaterialCommunityIcons name="shield-check" size={13} color={colors.primaryDark} />
+              <MaterialCommunityIcons name="lock-outline" size={12} color={colors.textSecondary} />
               <Text style={styles.secureText}>Terlindungi Enkripsi Belanjaan Driver</Text>
             </View>
 
@@ -151,82 +148,81 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
-  content: { flexGrow: 1, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 28 },
+  // Blok atas (logo sampai kartu) di atas, footer menempel di bagian bawah layar
+  content: {
+    flexGrow: 1,
+    justifyContent: "space-between",
+    paddingHorizontal: 20,
+    paddingTop: 36,
+    paddingBottom: 24,
+  },
   pressed: { opacity: 0.8 },
 
-  brand: { alignItems: "center", marginBottom: 12 },
-  logo: { width: 96, height: 94 },
+  brand: { alignItems: "center", marginBottom: 16, marginTop: 32 },
+  logo: { width: 150, height: 147 },
 
-  title: { fontFamily: fonts.bold, fontSize: 20, color: colors.textPrimary, textAlign: "center" },
+  title: { fontFamily: fonts.bold, fontSize: 22, color: colors.textPrimary, textAlign: "center" },
   subtitle: {
     fontFamily: fonts.regular,
-    fontSize: 11.5,
+    fontSize: 12,
     color: colors.textSecondary,
     textAlign: "center",
-    marginTop: 6,
-    marginBottom: 24,
+    marginTop: 4,
+    marginBottom: 18,
     paddingHorizontal: 12,
   },
 
-  card: { backgroundColor: colors.white, borderRadius: 16, padding: 18, gap: 12 },
-  label: { fontFamily: fonts.semiBold, fontSize: 10.5, color: colors.textPrimary },
+  card: { backgroundColor: colors.white, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 16, gap: 12 },
+  label: { fontFamily: fonts.semiBold, fontSize: 10.5, color: colors.textPrimary, marginBottom: -4 },
 
-  phoneRow: { flexDirection: "row", gap: 8 },
-  prefix: {
+  input: {
+    height: 44,
     backgroundColor: colors.incomeTint,
     borderWidth: 1,
-    borderColor: INPUT_BORDER,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  prefixText: { fontFamily: fonts.semiBold, fontSize: 11.5, color: colors.textPrimary },
-  input: {
-    flex: 1,
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: INPUT_BORDER,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+    borderColor: colors.segmentBorder,
+    borderRadius: 10,
+    paddingHorizontal: 14,
     fontFamily: fonts.regular,
-    fontSize: 11.5,
+    fontSize: 12,
     color: colors.textPrimary,
   },
   inputError: { borderColor: colors.danger },
   errorText: { fontFamily: fonts.regular, fontSize: 9.5, color: colors.danger, marginTop: -6 },
 
-  primaryButton: { backgroundColor: colors.primaryDark, borderRadius: 10, paddingVertical: 14, alignItems: "center" },
+  primaryButton: { height: 44, backgroundColor: colors.primaryDark, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   primaryText: { fontFamily: fonts.semiBold, fontSize: 13, color: colors.white },
 
   dividerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  dividerLine: { flex: 1, height: 1, backgroundColor: colors.divider },
-  dividerText: { fontFamily: fonts.medium, fontSize: 9.5, color: colors.textMuted },
+  dividerLine: { flex: 1, height: 1, backgroundColor: colors.segmentBorder },
+  dividerText: { fontFamily: fonts.medium, fontSize: 9, color: colors.textMuted },
 
-  secondaryButton: {
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: INPUT_BORDER,
-    borderRadius: 10,
-    paddingVertical: 14,
-    alignItems: "center",
-  },
-  secondaryText: { fontFamily: fonts.semiBold, fontSize: 13, color: colors.textPrimary },
+  secondaryButton: { height: 44, backgroundColor: colors.incomeTint, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  secondaryText: { fontFamily: fonts.bold, fontSize: 13, color: colors.textPrimary },
 
   infoBox: {
     flexDirection: "row",
     gap: 8,
-    backgroundColor: colors.background,
+    backgroundColor: colors.incomeTint,
+    borderWidth: 1,
+    borderColor: colors.segmentBorder,
     borderRadius: 10,
-    padding: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 10,
     alignItems: "flex-start",
   },
   infoText: { flex: 1, fontFamily: fonts.regular, fontSize: 9.5, color: colors.textSecondary, lineHeight: 14 },
 
-  footer: { marginTop: 28, alignItems: "center", gap: 14 },
-  secureRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  secureText: { fontFamily: fonts.medium, fontSize: 10, color: colors.primaryDark },
-  registerText: { fontFamily: fonts.regular, fontSize: 11, color: colors.textSecondary, textAlign: "center" },
-  registerLink: { fontFamily: fonts.semiBold, color: colors.primaryDark },
+  footer: { marginTop: 24, alignItems: "center", gap: 12 },
+  secureRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: colors.incomeTint,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  secureText: { fontFamily: fonts.medium, fontSize: 10, color: colors.textSecondary },
+  registerText: { fontFamily: fonts.regular, fontSize: 10.5, color: colors.textSecondary, textAlign: "center" },
+  registerLink: { fontFamily: fonts.bold, color: colors.primaryDark },
 });

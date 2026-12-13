@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 export type Gender = "male" | "female";
 
-// Data pendaftaran driver, diisi bertahap (4 langkah). Langkah SIM belum dibuat.
+// Data pendaftaran driver, diisi bertahap: data pribadi, KTP, SIM, lalu motor & STNK.
 export type PersonalData = {
   fullName: string;
   email: string;
@@ -32,6 +32,13 @@ export type VehicleData = {
   stnkPhotoUri: string | null; // foto STNK aktif
 };
 
+// Langkah 3: SIM C
+export type SimData = {
+  simNumber: string; // 12 digit
+  simExpiry: string; // "DD/MM/YYYY"
+  simPhotoUri: string | null; // foto fisik SIM C
+};
+
 export type ReviewResult = "pending" | "approved" | "rejected";
 
 // Dokumen yang diunggah ulang setelah pendaftaran ditolak admin
@@ -47,6 +54,7 @@ export type RevisionData = {
 type RegisterState = {
   personal: PersonalData;
   identity: IdentityData;
+  sim: SimData;
   vehicle: VehicleData;
   submittedAt: string | null; // ISO, waktu pendaftaran dikirim
   reviewStatus: ReviewResult; // hasil peninjauan admin
@@ -57,6 +65,7 @@ type RegisterState = {
   revisionSubmittedAt: string | null; // ISO
   setPersonal: (data: PersonalData) => void;
   setIdentity: (data: IdentityData) => void;
+  setSim: (data: SimData) => void;
   setVehicle: (data: VehicleData) => void;
   markSubmitted: () => void;
   approve: () => void;
@@ -78,6 +87,8 @@ const EMPTY: PersonalData = {
 
 const EMPTY_IDENTITY: IdentityData = { nik: "", ktpUri: null, selfieUri: null };
 
+const EMPTY_SIM: SimData = { simNumber: "", simExpiry: "", simPhotoUri: null };
+
 const EMPTY_VEHICLE: VehicleData = {
   brand: "",
   model: "",
@@ -91,6 +102,7 @@ const EMPTY_VEHICLE: VehicleData = {
 export const useRegisterStore = create<RegisterState>((set) => ({
   personal: EMPTY,
   identity: EMPTY_IDENTITY,
+  sim: EMPTY_SIM,
   vehicle: EMPTY_VEHICLE,
   submittedAt: null,
   reviewStatus: "pending",
@@ -101,6 +113,7 @@ export const useRegisterStore = create<RegisterState>((set) => ({
   revisionSubmittedAt: null,
   setPersonal: (personal) => set({ personal }),
   setIdentity: (identity) => set({ identity }),
+  setSim: (sim) => set({ sim }),
   setVehicle: (vehicle) => set({ vehicle }),
   markSubmitted: () => set({ submittedAt: new Date().toISOString() }),
   // Nanti dipanggil setelah backend menyatakan pendaftaran disetujui admin
@@ -120,5 +133,5 @@ export const useRegisterStore = create<RegisterState>((set) => ({
         vehicle: { ...state.vehicle, plate: data.plate, stnkPhotoUri: data.stnkPhotoUri },
       };
     }),
-  reset: () => set({ personal: EMPTY, identity: EMPTY_IDENTITY, vehicle: EMPTY_VEHICLE, submittedAt: null, reviewStatus: "pending", approvedAt: null, rejectedAt: null, revision: null, revisionTicket: null, revisionSubmittedAt: null }),
+  reset: () => set({ personal: EMPTY, identity: EMPTY_IDENTITY, sim: EMPTY_SIM, vehicle: EMPTY_VEHICLE, submittedAt: null, reviewStatus: "pending", approvedAt: null, rejectedAt: null, revision: null, revisionTicket: null, revisionSubmittedAt: null }),
 }));

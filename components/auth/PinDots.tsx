@@ -8,13 +8,14 @@ type Props = {
   error?: boolean;
 };
 
-const DOT_EMPTY = "#cfead9";
+const DOT_EMPTY = "#e3f3ea";
+const DOT_EMPTY_BORDER = "#bfe3cd";
 
-// Baris lingkaran PIN + label "DIGIT KE-x DARI y"
+// Kartu lingkaran PIN + label "DIGIT KE-x DARI y"
 export default function PinDots({ length, filled, error }: Props) {
   const current = Math.min(filled + 1, length);
   return (
-    <View style={styles.wrap}>
+    <View style={[styles.card, error && styles.cardError]}>
       <View style={styles.dots}>
         {Array.from({ length }).map((_, index) => (
           <View
@@ -35,11 +36,27 @@ export default function PinDots({ length, filled, error }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: "center", gap: 10 },
-  dots: { flexDirection: "row", gap: 10 },
-  dot: { width: 14, height: 14, borderRadius: 7, backgroundColor: DOT_EMPTY },
-  dotFilled: { backgroundColor: colors.primaryDark },
-  dotError: { backgroundColor: colors.danger },
+  card: {
+    alignSelf: "center",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: colors.white,
+    borderRadius: 20,
+    paddingVertical: 18,
+    paddingHorizontal: 28,
+  },
+  cardError: { borderColor: "#fecaca", backgroundColor: "#fff7f7" },
+  dots: { flexDirection: "row", gap: 12 },
+  dot: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    backgroundColor: DOT_EMPTY,
+    borderWidth: 1.5,
+    borderColor: DOT_EMPTY_BORDER,
+  },
+  dotFilled: { backgroundColor: colors.primaryDark, borderColor: colors.primaryDark },
+  dotError: { backgroundColor: colors.danger, borderColor: colors.danger },
   label: { fontFamily: fonts.medium, fontSize: 10, letterSpacing: 0.3, color: colors.textMuted },
   labelError: { color: colors.danger },
 });
