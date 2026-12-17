@@ -51,7 +51,8 @@ export default function RootLayout() {
         <Stack.Screen name="order/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="daftar-pesanan" options={{ headerShown: false }} />
         <Stack.Screen name="edit-profil" options={{ headerShown: false }} />
-        <Stack.Screen name="edit-kendaraan" options={{ headerShown: false }} />
+        <Stack.Screen name="perbarui-sim" options={{ headerShown: false }} />
+        <Stack.Screen name="perbarui-tahun-kendaraan" options={{ headerShown: false }} />
         <Stack.Screen name="bukti-pesanan/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="selesaikan-pesanan" options={{ headerShown: false }} />
         <Stack.Screen name="serah-terima/[id]" options={{ headerShown: false }} />

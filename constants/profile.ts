@@ -12,8 +12,10 @@ export type DriverProfile = {
     label: string; // "SIM C Driver"
     verified: boolean;
     expiryYear: string;
+    pending: boolean; // true kalau ada pengajuan perubahan SIM yang masih menunggu admin
   };
   vehicleYear: string; // tahun pembuatan kendaraan, mis. "2022"
+  vehicleYearPending: boolean; // true kalau ada pengajuan perubahan tahun yang masih menunggu admin
   rating: number;
   ratingCount: number;
   successDeliveries: number;
@@ -24,8 +26,9 @@ export const DRIVER_PROFILE: DriverProfile = {
   phone: "0812-9843-2211",
   phoneActive: true,
   vehicle: { name: "Honda Vario 160 CBS (Hitam)", plate: "B 4821 TZF" },
-  simStatus: { label: "SIM C Driver", verified: true, expiryYear: "2027" },
+  simStatus: { label: "SIM C Driver", verified: true, expiryYear: "2027", pending: false },
   vehicleYear: "2022",
+  vehicleYearPending: false,
   rating: 4.98,
   ratingCount: 1420,
   successDeliveries: 3284,

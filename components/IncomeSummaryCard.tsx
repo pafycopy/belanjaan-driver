@@ -28,19 +28,8 @@ export default function IncomeSummaryCard() {
 
       <Text style={styles.helperText}>Total pendapatan hari ini</Text>
       <Text style={styles.total}>{formatRupiah(INCOME_SUMMARY.total)}</Text>
-
-      <View style={styles.actionRow}>
-        <View style={styles.textAction}>
-          <Text style={styles.actionText}>Rincian Saldo Dompet</Text>
-          <MaterialCommunityIcons name="chevron-right" size={17} color={colors.primaryDark} />
-        </View>
-        <View style={styles.withdrawButton}>
-          <MaterialCommunityIcons name="wallet-outline" size={14} color={colors.white} />
-          <Text style={styles.withdrawText}>Tarik ke Rekening</Text>
-        </View>
-      </View>
-
       <Text style={styles.sectionTitle}>Rincian Pendapatan</Text>
+      
       <View style={styles.breakdown}>
         <View style={styles.breakdownIcon}>
           <MaterialCommunityIcons name="moped" size={17} color={colors.primaryDark} />
@@ -74,11 +63,6 @@ const styles = StyleSheet.create({
   historyButtonText: { color: colors.white, fontFamily: fonts.medium, fontSize: 10 },
   helperText: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 10, marginTop: 1 },
   total: { color: colors.primaryDark, fontFamily: fonts.bold, fontSize: 24, lineHeight: 32, marginBottom: 2 },
-  actionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 3, gap: 5 },
-  textAction: { flexDirection: "row", alignItems: "center", gap: 2 },
-  actionText: { color: colors.primaryDark, fontFamily: fonts.medium, fontSize: 11 },
-  withdrawButton: { backgroundColor: colors.primaryDark, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6, flexDirection: "row", alignItems: "center", gap: 4 },
-  withdrawText: { color: colors.white, fontFamily: fonts.semiBold, fontSize: 10 },
   sectionTitle: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 16, marginTop: 1, marginBottom: 1 },
   breakdown: { backgroundColor: colors.incomeTint, borderRadius: 8, minHeight: 39, paddingHorizontal: 8, paddingVertical: 5, flexDirection: "row", alignItems: "center", gap: 7 },
   breakdownIcon: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.successBg, alignItems: "center", justifyContent: "center" },

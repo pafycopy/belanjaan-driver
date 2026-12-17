@@ -51,10 +51,18 @@ export function useDriverProfile(): DriverProfile {
   const sim = useRegisterStore((state) => state.sim);
   const revision = useRegisterStore((state) => state.revision);
   const reviewStatus = useRegisterStore((state) => state.reviewStatus);
+  const pendingSim = useProfileStore((state) => state.pendingSim);
+  const pendingVehicleYear = useProfileStore((state) => state.pendingVehicleYear);
+  const confirmedSim = useProfileStore((state) => state.confirmedSim);
+  const confirmedVehicleYear = useProfileStore((state) => state.confirmedVehicleYear);
 
   const v = editable.vehicle;
   const vehicleName =
     [`${v.brand} ${v.model}`.trim(), v.color ? `(${v.color})` : ""].filter(Boolean).join(" ") || "-";
+
+  // Selama pengajuan perubahan belum diputuskan admin, data lama (disetujui / dari pendaftaran)
+  // yang tetap tampil ke driver — hanya ditandai lencana "Menunggu Verifikasi".
+  const currentYear = confirmedVehicleYear ?? v.year;
 
   const common = {
     name: editable.name,
@@ -62,23 +70,54 @@ export function useDriverProfile(): DriverProfile {
     phoneActive: true,
     avatarUrl: editable.avatarUri ?? undefined,
     vehicle: { name: vehicleName, plate: v.plate || "-" },
-    vehicleYear: v.year || "-",
+    vehicleYear: currentYear || "-",
+    vehicleYearPending: !!pendingVehicleYear,
   };
 
   if (!registered) {
-    return { ...DRIVER_PROFILE, ...common };
+    return {
+      ...DRIVER_PROFILE,
+      ...common,
+      simStatus: { ...DRIVER_PROFILE.simStatus, pending: !!pendingSim },
+    };
   }
+
+  const simNumber = confirmedSim?.simNumber ?? sim.simNumber;
+  const simExpiry = confirmedSim?.simExpiry ?? revision?.simExpiry ?? sim.simExpiry;
 
   return {
     ...common,
     simStatus: {
       label: "SIM C Driver",
-      verified: reviewStatus === "approved",
-      expiryYear: yearOf(revision?.simExpiry ?? sim.simExpiry),
+      verified: !!confirmedSim || reviewStatus === "approved",
+      expiryYear: yearOf(simExpiry),
+      pending: !!pendingSim,
     },
     // Driver baru belum punya riwayat
     rating: 0,
     ratingCount: 0,
     successDeliveries: 0,
+  };
+}
+
+// Dipakai layar "Perbarui SIM C" / "Perbarui Tahun Kendaraan" untuk menampilkan data saat ini
+// sebagai nilai awal form, dan status pengajuan yang sedang berjalan (kalau ada).
+export function useVehicleVerification() {
+  const sim = useRegisterStore((state) => state.sim);
+  const revision = useRegisterStore((state) => state.revision);
+  const vehicle = useEditableProfile().vehicle;
+  const pendingSim = useProfileStore((state) => state.pendingSim);
+  const pendingVehicleYear = useProfileStore((state) => state.pendingVehicleYear);
+  const confirmedSim = useProfileStore((state) => state.confirmedSim);
+  const confirmedVehicleYear = useProfileStore((state) => state.confirmedVehicleYear);
+
+  return {
+    currentSim: {
+      simNumber: confirmedSim?.simNumber ?? sim.simNumber,
+      simExpiry: confirmedSim?.simExpiry ?? revision?.simExpiry ?? sim.simExpiry,
+    },
+    pendingSim,
+    currentVehicleYear: confirmedVehicleYear ?? vehicle.year,
+    pendingVehicleYear,
   };
 }

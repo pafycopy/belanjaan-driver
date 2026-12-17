@@ -6,10 +6,11 @@ import type { DriverProfile } from "../constants/profile";
 
 type Props = {
   profile: DriverProfile;
-  onEdit?: () => void;
+  onEditSim?: () => void;
+  onEditYear?: () => void;
 };
 
-export default function VehicleInfoCard({ profile, onEdit }: Props) {
+export default function VehicleInfoCard({ profile, onEditSim, onEditYear }: Props) {
   return (
     <View style={styles.card}>
       <View style={styles.topRow}>
@@ -25,43 +26,64 @@ export default function VehicleInfoCard({ profile, onEdit }: Props) {
           </View>
         </View>
 
-        <View style={styles.rightRow}>
-          <View style={styles.platePill}>
-            <Text style={styles.plateText}>{profile.vehicle.plate}</Text>
-          </View>
-          {onEdit ? (
-            <Pressable
-              onPress={onEdit}
-              hitSlop={8}
-              style={({ pressed }) => [styles.editButton, pressed && styles.pressed]}
-              accessibilityRole="button"
-              accessibilityLabel="Edit data kendaraan"
-            >
-              <MaterialCommunityIcons name="pencil" size={14} color={colors.primary} />
-            </Pressable>
-          ) : null}
+        <View style={styles.platePill}>
+          <Text style={styles.plateText}>{profile.vehicle.plate}</Text>
         </View>
       </View>
 
       <View style={styles.statusRow}>
-        <View style={styles.statusBox}>
+        <Pressable
+          style={({ pressed }) => [styles.statusBox, pressed && onEditSim && styles.statusBoxPressed]}
+          onPress={onEditSim}
+          disabled={!onEditSim}
+          accessibilityRole={onEditSim ? "button" : undefined}
+          accessibilityLabel="Perbarui data SIM"
+        >
           <View style={styles.statusLabelRow}>
             <MaterialCommunityIcons name="card-account-details-outline" size={14} color={colors.textMuted} />
-            <Text style={styles.statusLabel}>{profile.simStatus.label}</Text>
+            <Text style={styles.statusLabel} numberOfLines={1}>
+              {profile.simStatus.label}
+            </Text>
+            {onEditSim ? <MaterialCommunityIcons name="chevron-right" size={14} color={colors.textMuted} /> : null}
           </View>
-          <Text style={styles.statusValueOk}>
-            {profile.simStatus.verified ? "Terverifikasi" : "Belum Verifikasi"}{" "}
-            <Text style={styles.statusMuted}>(s/d {profile.simStatus.expiryYear})</Text>
-          </Text>
-        </View>
 
-        <View style={styles.statusBox}>
+          {profile.simStatus.pending ? (
+            <View style={styles.pendingPill}>
+              <MaterialCommunityIcons name="clock-outline" size={11} color={colors.warningText} />
+              <Text style={styles.pendingText}>Menunggu Verifikasi</Text>
+            </View>
+          ) : (
+            <Text style={styles.statusValueOk}>
+              {profile.simStatus.verified ? "Terverifikasi" : "Belum Verifikasi"}{" "}
+              <Text style={styles.statusMuted}>(s/d {profile.simStatus.expiryYear})</Text>
+            </Text>
+          )}
+        </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [styles.statusBox, pressed && onEditYear && styles.statusBoxPressed]}
+          onPress={onEditYear}
+          disabled={!onEditYear}
+          accessibilityRole={onEditYear ? "button" : undefined}
+          accessibilityLabel="Perbarui tahun kendaraan"
+        >
           <View style={styles.statusLabelRow}>
             <MaterialCommunityIcons name="calendar-blank-outline" size={14} color={colors.textMuted} />
-            <Text style={styles.statusLabel}>Tahun Kendaraan</Text>
+            <Text style={styles.statusLabel} numberOfLines={1}>
+              Tahun Kendaraan
+            </Text>
+            {onEditYear ? <MaterialCommunityIcons name="chevron-right" size={14} color={colors.textMuted} /> : null}
           </View>
-          <Text style={styles.statusValueOk}>{profile.vehicleYear}</Text>
-        </View>
+
+          {profile.vehicleYearPending ? (
+            <View style={styles.pendingPill}>
+              <MaterialCommunityIcons name="clock-outline" size={11} color={colors.warningText} />
+              <Text style={styles.pendingText}>Menunggu Verifikasi</Text>
+            </View>
+          ) : (
+            <Text style={styles.statusValueOk}>{profile.vehicleYear}</Text>
+          )}
+        </Pressable>
       </View>
     </View>
   );
@@ -81,9 +103,6 @@ const styles = StyleSheet.create({
   },
   title: { fontFamily: fonts.semiBold, fontSize: 13, color: colors.textPrimary },
   vehicleName: { fontFamily: fonts.regular, fontSize: 11.5, color: colors.textMuted, maxWidth: 190 },
-  rightRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  editButton: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.successBg, alignItems: "center", justifyContent: "center" },
-  pressed: { opacity: 0.7 },
   platePill: {
     backgroundColor: colors.successBg,
     borderRadius: 8,
@@ -99,8 +118,11 @@ const styles = StyleSheet.create({
     padding: 10,
     gap: 4,
   },
+  statusBoxPressed: { opacity: 0.7 },
   statusLabelRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  statusLabel: { fontFamily: fonts.medium, fontSize: 11, color: colors.textMuted },
+  statusLabel: { flexShrink: 1, fontFamily: fonts.medium, fontSize: 11, color: colors.textMuted },
   statusValueOk: { fontFamily: fonts.semiBold, fontSize: 12.5, color: colors.successText },
   statusMuted: { fontFamily: fonts.regular, fontSize: 10.5, color: colors.textMuted },
+  pendingPill: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start" },
+  pendingText: { fontFamily: fonts.semiBold, fontSize: 11, color: colors.warningText },
 });

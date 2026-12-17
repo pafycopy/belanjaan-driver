@@ -51,7 +51,11 @@ export default function ProfilScreen() {
       showsVerticalScrollIndicator={false}
     >
       <ProfileHeaderCard profile={profile} onEdit={() => router.push("/edit-profil")} />
-      <VehicleInfoCard profile={profile} onEdit={() => router.push("/edit-kendaraan")} />
+      <VehicleInfoCard
+        profile={profile}
+        onEditSim={() => router.push("/perbarui-sim")}
+        onEditYear={() => router.push("/perbarui-tahun-kendaraan")}
+      />
       <ProfileStatsRow
         rating={profile.rating}
         ratingCount={profile.ratingCount}

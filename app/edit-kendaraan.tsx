@@ -13,7 +13,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import OptionSheet from "../components/auth/OptionSheet";
 import { colors } from "../constants/colors";
-import { MIN_VEHICLE_YEAR, VEHICLE_BRANDS } from "../constants/vehicles";
+import { VEHICLE_BRANDS } from "../constants/vehicles";
 import { fonts } from "../constants/typography";
 import { useEditableProfile } from "../hooks/useDriverProfile";
 import { useProfileStore } from "../store/profileStore";
@@ -21,9 +21,11 @@ import { PLATE_PATTERN, formatPlate } from "../utils/revisionFormat";
 
 const INPUT_BORDER = "#d1d5db";
 
-type FieldKey = "brand" | "model" | "plate" | "color" | "year";
+type FieldKey = "brand" | "model" | "plate" | "color";
 type Errors = Partial<Record<FieldKey, string>>;
 
+// Catatan: Tahun Kendaraan tidak diedit di sini — tahun kendaraan diajukan lewat
+// layar "Perbarui Tahun Kendaraan" tersendiri dan harus diverifikasi admin dulu.
 export default function EditVehicleScreen() {
   const router = useRouter();
   const current = useEditableProfile().vehicle;
@@ -33,7 +35,6 @@ export default function EditVehicleScreen() {
   const [model, setModel] = useState(current.model);
   const [plate, setPlate] = useState(current.plate);
   const [color, setColor] = useState(current.color);
-  const [year, setYear] = useState(current.year);
   const [errors, setErrors] = useState<Errors>({});
   const [brandOpen, setBrandOpen] = useState(false);
 
@@ -41,21 +42,16 @@ export default function EditVehicleScreen() {
 
   const save = () => {
     const found: Errors = {};
-    const yearNumber = Number(year);
-    const thisYear = new Date().getFullYear();
 
     if (!brand) found.brand = "Pilih merek motor.";
     if (model.trim().length < 2) found.model = "Isi tipe / model.";
     if (!PLATE_PATTERN.test(plate)) found.plate = "Format plat belum benar, mis. B 4821 TXX.";
     if (color.trim().length < 3) found.color = "Isi warna body.";
-    if (year.length !== 4) found.year = "Isi tahun 4 digit.";
-    else if (yearNumber < MIN_VEHICLE_YEAR) found.year = `Motor minimal tahun ${MIN_VEHICLE_YEAR}.`;
-    else if (yearNumber > thisYear) found.year = "Tahun tidak boleh di masa depan.";
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
     // TODO: kirim perubahan ke backend. Ganti plat / STNK sebaiknya diverifikasi ulang tim operasional.
-    saveVehicle({ brand, model: model.trim(), plate, color: color.trim(), year });
+    saveVehicle({ brand, model: model.trim(), plate, color: color.trim(), year: current.year });
     router.back();
   };
 
@@ -127,23 +123,6 @@ export default function EditVehicleScreen() {
                 />
                 {errors.color ? <Text style={styles.errorText}>{errors.color}</Text> : null}
               </View>
-            </View>
-
-            <View style={styles.field}>
-              <View style={styles.rowBetween}>
-                <Text style={styles.label}>Tahun Kendaraan</Text>
-                <Text style={styles.minYear}>Min. Thn {MIN_VEHICLE_YEAR}</Text>
-              </View>
-              <TextInput
-                style={[styles.input, errors.year && styles.inputError]}
-                value={year}
-                onChangeText={(value) => { setYear(value.replace(/\D/g, "").slice(0, 4)); clearError("year"); }}
-                placeholder="2021"
-                placeholderTextColor={colors.disabled}
-                keyboardType="number-pad"
-                maxLength={4}
-              />
-              {errors.year ? <Text style={styles.errorText}>{errors.year}</Text> : null}
             </View>
           </View>
         </ScrollView>
