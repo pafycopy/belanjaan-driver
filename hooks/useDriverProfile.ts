@@ -62,7 +62,7 @@ export function useDriverProfile(): DriverProfile {
 
   // Selama pengajuan perubahan belum diputuskan admin, data lama (disetujui / dari pendaftaran)
   // yang tetap tampil ke driver — hanya ditandai lencana "Menunggu Verifikasi".
-  const currentYear = confirmedVehicleYear ?? v.year;
+  const currentYear = confirmedVehicleYear?.year ?? v.year;
 
   const common = {
     name: editable.name,
@@ -105,6 +105,7 @@ export function useDriverProfile(): DriverProfile {
 export function useVehicleVerification() {
   const sim = useRegisterStore((state) => state.sim);
   const revision = useRegisterStore((state) => state.revision);
+  const registerVehicle = useRegisterStore((state) => state.vehicle);
   const vehicle = useEditableProfile().vehicle;
   const pendingSim = useProfileStore((state) => state.pendingSim);
   const pendingVehicleYear = useProfileStore((state) => state.pendingVehicleYear);
@@ -115,9 +116,11 @@ export function useVehicleVerification() {
     currentSim: {
       simNumber: confirmedSim?.simNumber ?? sim.simNumber,
       simExpiry: confirmedSim?.simExpiry ?? revision?.simExpiry ?? sim.simExpiry,
+      simPhotoUri: confirmedSim?.simPhotoUri ?? revision?.simPhotoUri ?? sim.simPhotoUri,
     },
     pendingSim,
-    currentVehicleYear: confirmedVehicleYear ?? vehicle.year,
+    currentVehicleYear: confirmedVehicleYear?.year ?? vehicle.year,
+    currentStnkPhotoUri: confirmedVehicleYear?.stnkPhotoUri ?? registerVehicle.stnkPhotoUri,
     pendingVehicleYear,
   };
 }

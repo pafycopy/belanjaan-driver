@@ -36,7 +36,7 @@ export default function PerbaruiSimScreen() {
 
   const [simNumber, setSimNumber] = useState(pendingSim?.simNumber ?? currentSim.simNumber);
   const [simExpiry, setSimExpiry] = useState(pendingSim?.simExpiry ?? currentSim.simExpiry);
-  const [simPhoto, setSimPhoto] = useState<string | null>(pendingSim?.simPhotoUri ?? null);
+  const [simPhoto, setSimPhoto] = useState<string | null>(pendingSim?.simPhotoUri ?? currentSim.simPhotoUri ?? null);
   const [errors, setErrors] = useState<Errors>({});
 
   const clearError = (key: FieldKey) => setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));

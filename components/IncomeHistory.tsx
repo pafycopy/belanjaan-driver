@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   separator: { color: colors.textMuted, fontSize: 8 },
   orders: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 10 },
   amountColumn: { alignItems: "flex-end", gap: 2 },
-  amount: { color: colors.primary, fontFamily: fonts.medium, fontSize: 20 },
+  amount: { color: colors.primaryDark, fontFamily: fonts.medium, fontSize: 20 },
   detailButton: { flexDirection: "row", alignItems: "center", gap: 2 },
   detailText: { color: colors.primaryDark, fontFamily: fonts.medium, fontSize: 10 },
   detailArrow: { color: colors.primaryDark, fontSize: 12, lineHeight: 12 },

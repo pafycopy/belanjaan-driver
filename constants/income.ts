@@ -5,6 +5,9 @@ export type IncomeHistoryItem = {
   dateLabel: string;
   orderCount: number;
   amount: number;
+  // Rincian sumber pendapatan, harus berjumlah sama dengan `amount`.
+  shipping: number;
+  incentive: number;
 };
 
 export const INCOME_SUMMARY = {
@@ -16,14 +19,14 @@ export const INCOME_SUMMARY = {
 
 export const INCOME_HISTORY: Record<IncomePeriod, IncomeHistoryItem[]> = {
   daily: [
-    { id: "daily-1", dateLabel: "Sabtu, 27 Okt", orderCount: 8, amount: 15_000 },
-    { id: "daily-2", dateLabel: "Sabtu, 27 Okt", orderCount: 8, amount: 15_000 },
-    { id: "daily-3", dateLabel: "Sabtu, 27 Okt", orderCount: 8, amount: 15_000 },
+    { id: "daily-1", dateLabel: "Sabtu, 27 Okt", orderCount: 8, amount: 15_000, shipping: 15_000, incentive: 0 },
+    { id: "daily-2", dateLabel: "Sabtu, 27 Okt", orderCount: 8, amount: 15_000, shipping: 15_000, incentive: 0 },
+    { id: "daily-3", dateLabel: "Sabtu, 27 Okt", orderCount: 8, amount: 15_000, shipping: 15_000, incentive: 0 },
   ],
   weekly: [
-    { id: "weekly-1", dateLabel: "Sabtu, 27 Okt–3 Nov", orderCount: 8, amount: 115_000 },
-    { id: "weekly-2", dateLabel: "Sabtu, 27 Okt–3 Nov", orderCount: 8, amount: 115_000 },
-    { id: "weekly-3", dateLabel: "Sabtu, 27 Okt–3 Nov", orderCount: 8, amount: 115_000 },
+    { id: "weekly-1", dateLabel: "Sabtu, 27 Okt–3 Nov", orderCount: 8, amount: 115_000, shipping: 105_000, incentive: 10_000 },
+    { id: "weekly-2", dateLabel: "Sabtu, 27 Okt–3 Nov", orderCount: 8, amount: 115_000, shipping: 105_000, incentive: 10_000 },
+    { id: "weekly-3", dateLabel: "Sabtu, 27 Okt–3 Nov", orderCount: 8, amount: 115_000, shipping: 105_000, incentive: 10_000 },
   ],
 };
 

@@ -29,9 +29,14 @@ export type PendingSimUpdate = ConfirmedSim & {
   submittedAt: string; // ISO
 };
 
-// Pengajuan perubahan tahun kendaraan yang menunggu diperiksa admin.
-export type PendingVehicleYearUpdate = {
+// Data tahun kendaraan + foto STNK yang disetujui admin.
+export type ConfirmedVehicleYear = {
   year: string; // "2022"
+  stnkPhotoUri: string;
+};
+
+// Pengajuan perubahan tahun kendaraan (dengan foto STNK pembuktian) yang menunggu diperiksa admin.
+export type PendingVehicleYearUpdate = ConfirmedVehicleYear & {
   ticket: string; // "#UPD-THN-20261213-001"
   submittedAt: string; // ISO
 };
@@ -52,13 +57,13 @@ type ProfileState = {
   pendingSim: PendingSimUpdate | null;
   pendingVehicleYear: PendingVehicleYearUpdate | null;
   confirmedSim: ConfirmedSim | null;
-  confirmedVehicleYear: string | null;
+  confirmedVehicleYear: ConfirmedVehicleYear | null;
   saveProfile: (data: Pick<EditableProfile, "name" | "phone" | "avatarUri">) => void;
   saveVehicle: (vehicle: EditableVehicle) => void;
   // Ajukan perubahan data SIM C. Status langsung "menunggu verifikasi" sampai admin memutuskan.
   submitSimUpdate: (data: ConfirmedSim) => void;
-  // Ajukan perubahan tahun kendaraan.
-  submitVehicleYearUpdate: (year: string) => void;
+  // Ajukan perubahan tahun kendaraan + foto STNK terbaru.
+  submitVehicleYearUpdate: (data: ConfirmedVehicleYear) => void;
   // Dipanggil setelah backend menyatakan pengajuan SIM disetujui / ditolak admin.
   resolveSimUpdate: (approved: boolean) => void;
   // Dipanggil setelah backend menyatakan pengajuan tahun kendaraan disetujui / ditolak admin.
@@ -76,8 +81,8 @@ export const useProfileStore = create<ProfileState>((set) => ({
   saveVehicle: (vehicle) => set((state) => ({ edits: { ...state.edits, vehicle } })),
   submitSimUpdate: (data) =>
     set({ pendingSim: { ...data, ticket: makeTicket("UPD-SIM"), submittedAt: new Date().toISOString() } }),
-  submitVehicleYearUpdate: (year) =>
-    set({ pendingVehicleYear: { year, ticket: makeTicket("UPD-THN"), submittedAt: new Date().toISOString() } }),
+  submitVehicleYearUpdate: (data) =>
+    set({ pendingVehicleYear: { ...data, ticket: makeTicket("UPD-THN"), submittedAt: new Date().toISOString() } }),
   resolveSimUpdate: (approved) =>
     set((state) => {
       if (!state.pendingSim) return state;
@@ -90,9 +95,10 @@ export const useProfileStore = create<ProfileState>((set) => ({
   resolveVehicleYearUpdate: (approved) =>
     set((state) => {
       if (!state.pendingVehicleYear) return state;
+      const { year, stnkPhotoUri } = state.pendingVehicleYear;
       return {
         pendingVehicleYear: null,
-        confirmedVehicleYear: approved ? state.pendingVehicleYear.year : state.confirmedVehicleYear,
+        confirmedVehicleYear: approved ? { year, stnkPhotoUri } : state.confirmedVehicleYear,
       };
     }),
   reset: () =>

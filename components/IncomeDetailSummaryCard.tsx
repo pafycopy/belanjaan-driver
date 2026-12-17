@@ -4,12 +4,27 @@ import { colors } from "../constants/colors";
 import { INCOME_SUMMARY, formatRupiah } from "../constants/income";
 import { fonts } from "../constants/typography";
 
+type Props = {
+  dateLabel?: string;
+  // Angka yang ditampilkan di sini mengikuti kartu riwayat yang dibuka (mis. 15.000),
+  // bukan total pendapatan hari ini. Kalau tidak diberi (dibuka tanpa item), fallback
+  // ke ringkasan pendapatan hari ini.
+  total?: number;
+  shipping?: number;
+  incentive?: number;
+  orderCount?: number;
+};
+
 /** Ringkasan pendapatan khusus halaman Rincian Pendapatan. */
-export default function IncomeDetailSummaryCard({ dateLabel }: { dateLabel?: string }) {
+export default function IncomeDetailSummaryCard({ dateLabel, total, shipping, incentive, orderCount }: Props) {
+  const totalValue = total ?? INCOME_SUMMARY.total;
+  const shippingValue = shipping ?? INCOME_SUMMARY.shipping;
+  const incentiveValue = incentive ?? INCOME_SUMMARY.incentive;
+
   return (
     <View style={styles.card}>
       <Text style={styles.date}>{dateLabel ?? INCOME_SUMMARY.dateLabel}</Text>
-      <Text style={styles.total}>{formatRupiah(INCOME_SUMMARY.total)}</Text>
+      <Text style={styles.total}>{formatRupiah(totalValue)}</Text>
       <Text style={styles.title}>Rincian Pendapatan</Text>
 
       <View style={styles.breakdownList}>
@@ -19,9 +34,9 @@ export default function IncomeDetailSummaryCard({ dateLabel }: { dateLabel?: str
           </View>
           <View style={styles.breakdownCopy}>
             <Text style={styles.breakdownTitle}>Biaya Ongkir</Text>
-            <Text style={styles.breakdownSubtitle}>10 pengantaran sukses</Text>
+            <Text style={styles.breakdownSubtitle}>{orderCount ?? 10} pengantaran sukses</Text>
           </View>
-          <Text style={styles.amount}>{formatRupiah(INCOME_SUMMARY.shipping)}</Text>
+          <Text style={styles.amount}>{formatRupiah(shippingValue)}</Text>
         </View>
 
         <View style={styles.breakdownRow}>
@@ -32,7 +47,7 @@ export default function IncomeDetailSummaryCard({ dateLabel }: { dateLabel?: str
             <Text style={styles.breakdownTitle}>Bonus Insentif</Text>
             <Text style={styles.breakdownSubtitle}>-</Text>
           </View>
-          <Text style={styles.bonusAmount}>+{formatRupiah(INCOME_SUMMARY.incentive)}</Text>
+          <Text style={styles.bonusAmount}>+{formatRupiah(incentiveValue)}</Text>
         </View>
       </View>
     </View>

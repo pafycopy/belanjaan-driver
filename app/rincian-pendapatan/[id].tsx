@@ -34,7 +34,13 @@ export default function IncomeDetailScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <IncomeDetailSummaryCard dateLabel={incomeItem?.dateLabel} />
+        <IncomeDetailSummaryCard
+          dateLabel={incomeItem?.dateLabel}
+          total={incomeItem?.amount}
+          shipping={incomeItem?.shipping}
+          incentive={incomeItem?.incentive}
+          orderCount={incomeItem?.orderCount}
+        />
 
         <Text style={styles.sectionTitle}>Riwayat Pesanan</Text>
         {ORDER_HISTORY.map((order) => (

@@ -1,6 +1,6 @@
 export const colors = {
   primary: "#2db34d", // header dan tab aktif
-  primaryDark: "#1b6b3a", // lingkaran ikon dan tombol mulai
+  primaryDark: "#00652C", // lingkaran ikon dan tombol mulai
   headerIcon: "#1f2937", // ikon lonceng di header
   background: "#e9ebee",
   surface: "#ffffff",
