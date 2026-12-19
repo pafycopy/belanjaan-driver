@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import IncomingOrderCard from "../../components/IncomingOrderCard";
 import IncomingOrderModal from "../../components/IncomingOrderModal";
 import OrdersEmptyState from "../../components/OrdersEmptyState";
 import StartShiftBar from "../../components/StartShiftBar";
@@ -16,11 +17,11 @@ export default function OrdersScreen() {
   const router = useRouter();
   const mode = useDriverStore(selectDriverMode);
   const setOnline = useDriverStore((s) => s.setOnline);
+  const activeOrders = useActiveOrderStore((s) => s.orders);
   const setActiveOrders = useActiveOrderStore((s) => s.setOrders);
 
   // TODO(sementara): ganti dengan order yang masuk lewat socket/realtime dari
   // backend. Dipicu manual lewat tombol DEV di bawah untuk kebutuhan testing UI.
-  // Satu batch bisa berisi lebih dari 1 order (double order).
   const [incomingOrders, setIncomingOrders] = useState<IncomingOrder[] | null>(null);
 
   const handlePress = () => {
@@ -42,13 +43,28 @@ export default function OrdersScreen() {
     // TODO: beri tahu backend bahwa pesanan ditolak/dilewati driver ini
   };
 
+  // Pesanan yang sudah diterima (lewat popup di atas) tampil sebagai kartu di sini,
+  // supaya driver bisa kembali ke halaman Pesanan Masuk kapan saja dengan tap kartu.
+  const hasActiveOrders = activeOrders.length > 0;
+  const goToActiveOrder = () => router.push(`/order/${activeOrders[0].id}`);
+
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        {/* Nanti: kalau ada order, tampilkan daftar order di sini */}
-        <OrdersEmptyState mode={mode} />
+        {hasActiveOrders ? (
+          <FlatList
+            data={activeOrders}
+            keyExtractor={(order) => order.id}
+            contentContainerStyle={styles.list}
+            renderItem={({ item }) => (
+              <IncomingOrderCard order={item} label="Pesanan Diterima" onPress={goToActiveOrder} />
+            )}
+          />
+        ) : (
+          <OrdersEmptyState mode={mode} />
+        )}
 
-        {mode === "standby" && !incomingOrders ? (
+        {mode === "standby" && !incomingOrders && !hasActiveOrders ? (
           <View style={styles.devButtonGroup}>
             <Pressable
               style={styles.devButton}
@@ -89,6 +105,7 @@ export default function OrdersScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { flex: 1 },
+  list: { padding: 14, gap: 12 },
   devButtonGroup: {
     position: "absolute",
     bottom: 20,
