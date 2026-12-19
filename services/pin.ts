@@ -1,16 +1,25 @@
-// SEMENTARA: PIN contoh "1234". Ganti dengan verifikasi PIN ke API backend.
-const MOCK_PIN = "1234";
-
-export async function verifyPin(pin: string): Promise<boolean> {
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  return pin === MOCK_PIN;
-}
-
-// Panjang PIN keamanan akun saat login pertama kali (berbeda dari PIN transfer di atas).
+// Satu PIN 6 digit untuk semuanya: dibuat saat login pertama (layar Atur PIN),
+// lalu dipakai juga untuk mengonfirmasi transfer di Dompet.
 export const ACCOUNT_PIN_LENGTH = 6;
+
+// SEMENTARA: "server" palsu yang menyimpan PIN di memori (hilang saat aplikasi ditutup).
+// Ganti dengan API backend. PIN tidak boleh disimpan polos di perangkat.
+let savedPin: string | null = null;
+
+// PIN contoh kalau belum ada PIN tersimpan (mis. login dilewati lewat REQUIRE_LOGIN = false).
+const DEV_FALLBACK_PIN = "123456";
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // SEMENTARA: belum benar-benar menyimpan ke server, hanya mensimulasikan jeda jaringan.
 export async function saveAccountPin(pin: string): Promise<boolean> {
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  return pin.length === ACCOUNT_PIN_LENGTH;
+  await delay(500);
+  if (pin.length !== ACCOUNT_PIN_LENGTH) return false;
+  savedPin = pin;
+  return true;
+}
+
+export async function verifyPin(pin: string): Promise<boolean> {
+  await delay(500);
+  return pin === (savedPin ?? DEV_FALLBACK_PIN);
 }

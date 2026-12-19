@@ -10,6 +10,7 @@ import {
   Text,
   TextInput,
   View,
+  type ScrollViewInstance,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
@@ -57,7 +58,7 @@ export default function RegisterMotorScreen() {
   const [brandOpen, setBrandOpen] = useState(false);
 
   // Posisi tiap bagian, untuk menggulir ke bagian pertama yang salah
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const blockY = useRef<Partial<Record<FieldKey, number>>>({});
   const track = (key: FieldKey) => (event: { nativeEvent: { layout: { y: number } } }) => {
     blockY.current[key] = event.nativeEvent.layout.y;

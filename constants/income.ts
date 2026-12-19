@@ -15,6 +15,7 @@ export const INCOME_SUMMARY = {
   total: 110_000,
   shipping: 100_000,
   incentive: 10_000,
+  deliveries: 10, // jumlah pengantaran sukses hari ini (data contoh)
 } as const;
 
 export const INCOME_HISTORY: Record<IncomePeriod, IncomeHistoryItem[]> = {

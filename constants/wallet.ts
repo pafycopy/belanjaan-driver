@@ -1,4 +1,4 @@
-export type TransactionKind = "payment" | "refund" | "withdraw" | "topup" | "transfer";
+export type TransactionKind = "payment" | "refund" | "withdraw" | "topup" | "transfer" | "commission";
 export type TransactionStatus = "success" | "received";
 export type TransactionFilter = "all" | "in" | "out";
 

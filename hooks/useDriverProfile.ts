@@ -1,4 +1,5 @@
 import { DRIVER_PROFILE, type DriverProfile } from "../constants/profile";
+import { useIncomeStore } from "../store/incomeStore";
 import { useProfileStore, type EditableProfile } from "../store/profileStore";
 import { useRegisterStore } from "../store/registerStore";
 
@@ -55,6 +56,8 @@ export function useDriverProfile(): DriverProfile {
   const pendingVehicleYear = useProfileStore((state) => state.pendingVehicleYear);
   const confirmedSim = useProfileStore((state) => state.confirmedSim);
   const confirmedVehicleYear = useProfileStore((state) => state.confirmedVehicleYear);
+  // Pesanan yang selesai di aplikasi ini menambah angka "Pengantaran Sukses"
+  const addedDeliveries = useIncomeStore((state) => state.addedDeliveries);
 
   const v = editable.vehicle;
   const vehicleName =
@@ -79,6 +82,7 @@ export function useDriverProfile(): DriverProfile {
       ...DRIVER_PROFILE,
       ...common,
       simStatus: { ...DRIVER_PROFILE.simStatus, pending: !!pendingSim },
+      successDeliveries: DRIVER_PROFILE.successDeliveries + addedDeliveries,
     };
   }
 
@@ -96,7 +100,7 @@ export function useDriverProfile(): DriverProfile {
     // Driver baru belum punya riwayat
     rating: 0,
     ratingCount: 0,
-    successDeliveries: 0,
+    successDeliveries: addedDeliveries,
   };
 }
 

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
 import { INCOME_SUMMARY, formatRupiah } from "../constants/income";
 import { fonts } from "../constants/typography";
+import { useTodayIncome } from "../store/incomeStore";
 
 type Props = {
   dateLabel?: string;
@@ -17,9 +18,10 @@ type Props = {
 
 /** Ringkasan pendapatan khusus halaman Rincian Pendapatan. */
 export default function IncomeDetailSummaryCard({ dateLabel, total, shipping, incentive, orderCount }: Props) {
-  const totalValue = total ?? INCOME_SUMMARY.total;
-  const shippingValue = shipping ?? INCOME_SUMMARY.shipping;
-  const incentiveValue = incentive ?? INCOME_SUMMARY.incentive;
+  const today = useTodayIncome();
+  const totalValue = total ?? today.total;
+  const shippingValue = shipping ?? today.shipping;
+  const incentiveValue = incentive ?? today.incentive;
 
   return (
     <View style={styles.card}>

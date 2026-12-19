@@ -8,6 +8,7 @@ type WalletState = {
   transactions: WalletTransaction[]; // terbaru di urutan pertama
   addTransaction: (tx: Omit<WalletTransaction, "createdAt">) => void;
   recordTopUp: (input: { id: string; amount: number }) => void;
+  recordCommission: (input: { id: string; amount: number; orderCode: string }) => void;
   recordTransfer: (input: { id: string; amount: number; recipient: string }) => boolean;
 };
 
@@ -22,6 +23,18 @@ export const useWalletStore = create<WalletState>((set, get) => ({
       balance: state.balance + tx.amount,
       transactions: [{ ...tx, createdAt: Date.now() }, ...state.transactions],
     }));
+  },
+
+  // Komisi pengantaran (ongkir + bonus) masuk ke saldo saat pesanan selesai
+  recordCommission: ({ id, amount, orderCode }) => {
+    if (amount <= 0) return;
+    get().addTransaction({
+      id,
+      title: `Komisi Pengantaran ${orderCode}`,
+      amount,
+      kind: "commission",
+      status: "success",
+    });
   },
 
   recordTopUp: ({ id, amount }) =>

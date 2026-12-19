@@ -67,6 +67,7 @@ export default function OrderListScreen() {
                       <MaterialCommunityIcons name="check-circle" size={13} color={colors.primary} />
                     ) : null}
                     <Text style={styles.uploadText}>{proof ? "Ganti Bukti" : "Upload Bukti"}</Text>
+                    <MaterialCommunityIcons name="camera-outline" size={24} color={colors.primaryDark} />
                   </Pressable>
                 </View>
 

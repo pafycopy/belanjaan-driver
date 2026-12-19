@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Alert,
   Image,
@@ -13,14 +13,21 @@ import {
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import ConfettiBurst from "../../components/ConfettiBurst";
+import AnimatedCheck from "../../components/AnimatedCheck";
+import PopInView from "../../components/PopInView";
 import { colors } from "../../constants/colors";
-import { DAILY_ORDER_TARGET, MOCK_COMPLETED_TODAY } from "../../constants/dailyTarget";
+import { DAILY_ORDER_TARGET } from "../../constants/dailyTarget";
 import { fonts } from "../../constants/typography";
 import { formatRp } from "../../constants/wallet";
 import { useActiveOrderStore } from "../../store/activeOrderStore";
+import { useIncomeStore, useTodayIncome } from "../../store/incomeStore";
+import type { IncomingOrder } from "../../types/order";
+import { useWalletStore } from "../../store/walletStore";
 
 const NOTE_LABEL_COLOR = "#b45309";
+
+// Jeda (ms) agar kartu pesanan di halaman Pesanan sempat hilang sebelum pindah ke menu
+const LEAVE_DELAY_MS = 550;
 
 // Daftar SOP yang harus dicentang driver sebelum menyelesaikan pesanan
 const SOP_ITEMS = [
@@ -33,11 +40,18 @@ type Stage = "confirm" | "done" | null;
 export default function HandoverProofScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const orders = useActiveOrderStore((state) => state.orders);
-  const completedIds = useActiveOrderStore((state) => state.completedIds);
+  const storeOrders = useActiveOrderStore((state) => state.orders);
+  const storeCompletedIds = useActiveOrderStore((state) => state.completedIds);
+  // Saat keluar, kartu pesanan di halaman Pesanan dikosongkan lebih dulu. Layar ini memakai salinan
+  // data pesanan supaya tidak sempat menampilkan "Pesanan tidak ditemukan" selama menunggu.
+  const frozen = useRef<{ orders: IncomingOrder[]; completedIds: Record<string, boolean> } | null>(null);
+  const orders = frozen.current?.orders ?? storeOrders;
+  const completedIds = frozen.current?.completedIds ?? storeCompletedIds;
+  const [leaving, setLeaving] = useState(false);
   const setHandoverProof = useActiveOrderStore((state) => state.setHandoverProof);
   const completeOrder = useActiveOrderStore((state) => state.completeOrder);
   const clear = useActiveOrderStore((state) => state.clear);
+  const today = useTodayIncome();
 
   const order = orders.find((item) => item.id === id);
 
@@ -104,22 +118,35 @@ export default function HandoverProofScreen() {
 
   const confirmYes = () => {
     if (uri) setHandoverProof(order.id, uri);
-    // TODO: kirim bukti + tandai selesai ke backend, lalu komisi masuk dompet
+    // TODO: kirim bukti + tandai selesai ke backend, komisi dihitung dan dikirim backend
+    // Komisi dicatat sekali per pesanan (ongkir + bonus): masuk dompet, pendapatan hari ini, dan biaya ongkir
+    if (!useActiveOrderStore.getState().completedIds[order.id]) {
+      const shipping = order.fare;
+      const incentive = order.bonus ?? 0;
+      useWalletStore.getState().recordCommission({
+        id: `COM-${order.id}-${Date.now()}`, // id mock pesanan tidak unik antar sesi
+        amount: shipping + incentive,
+        orderCode: `#${order.id}`,
+      });
+      useIncomeStore.getState().recordDelivery({ shipping, incentive });
+    }
     completeOrder(order.id);
     setStage("done");
   };
 
-  // Kembali ke menu utama. Data pesanan baru dikosongkan setelah layar tertutup
-  // supaya layar yang sedang menutup tidak sempat menampilkan "Pesanan tidak ditemukan".
-  // Catatan: setTimeout ini sengaja TIDAK disimpan di ref + dibatalkan saat unmount —
-  // layar ini justru unmount begitu dismissAll()/navigate() jalan, jadi kalau timer
-  // dibatalkan saat unmount, clear() tidak akan pernah jalan dan kartu pesanan di
-  // halaman Pesanan tidak pernah hilang.
+  // Kembali ke menu utama. Urutannya: tutup popup, kosongkan data pesanan (kartu di halaman
+  // Pesanan hilang), beri jeda sebentar, baru pindah ke menu. Jadi saat tiba di sana tidak ada
+  // kartu lama yang sempat terlihat.
   const leaveTo = (href: "/" | "/pendapatan") => {
+    if (leaving) return;
+    setLeaving(true);
+    frozen.current = { orders, completedIds };
     setStage(null);
-    router.dismissAll();
-    router.navigate(href);
-    setTimeout(clear, 600);
+    clear();
+    setTimeout(() => {
+      router.dismissAll();
+      router.navigate(href);
+    }, LEAVE_DELAY_MS);
   };
 
   // Kembali ke layar Selesaikan Pesanan (tahap mengantar) untuk pesanan berikutnya
@@ -256,13 +283,8 @@ export default function HandoverProofScreen() {
           ) : null}
 
           {stage === "done" ? (
-            <View style={styles.doneCard}>
-              <ConfettiBurst active={stage === "done"} />
-              <View style={styles.checkRing}>
-                <View style={styles.checkCircle}>
-                  <MaterialCommunityIcons name="check" size={30} color={colors.white} />
-                </View>
-              </View>
+            <PopInView style={styles.doneCard}>
+              <AnimatedCheck />
 
               <View style={styles.orderPill}>
                 <MaterialCommunityIcons name="moped" size={11} color={colors.primaryDark} />
@@ -280,7 +302,7 @@ export default function HandoverProofScreen() {
                       <Text style={styles.targetLabel}>Target Order</Text>
                     </View>
                     <Text style={styles.targetValue}>
-                      {MOCK_COMPLETED_TODAY} / {DAILY_ORDER_TARGET} Selesai
+                      {today.deliveries} / {DAILY_ORDER_TARGET} Selesai
                     </Text>
                   </View>
 
@@ -331,7 +353,7 @@ export default function HandoverProofScreen() {
                   </Pressable>
                 </>
               )}
-            </View>
+            </PopInView>
           ) : null}
         </View>
       </Modal>
@@ -426,8 +448,6 @@ const styles = StyleSheet.create({
 
   // Pop-up "Pengantaran Selesai!"
   doneCard: { width: "100%", backgroundColor: "#eef0f2", borderRadius: 20, paddingHorizontal: 14, paddingTop: 20, paddingBottom: 14, alignItems: "center", gap: 8, overflow: "hidden" },
-  checkRing: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#c8e6d0", alignItems: "center", justifyContent: "center" },
-  checkCircle: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.primaryDark, alignItems: "center", justifyContent: "center" },
   orderPill: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.successBg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
   orderPillText: { fontFamily: fonts.semiBold, fontSize: 8.5, color: colors.primaryDark },
   doneTitle: { fontFamily: fonts.bold, fontSize: 18, color: colors.textPrimary },

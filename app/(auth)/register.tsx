@@ -12,6 +12,7 @@ import {
   TextInput,
   View,
   type KeyboardTypeOptions,
+  type ScrollViewInstance,
 } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Location from "expo-location";
@@ -151,7 +152,7 @@ export default function RegisterScreen() {
   const [regionOpen, setRegionOpen] = useState(false);
 
   // Posisi tiap kolom, untuk menggulir ke kolom pertama yang salah
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const formY = useRef(0);
   const fieldY = useRef<Partial<Record<FieldKey, number>>>({});
   const track = (key: FieldKey) => (event: { nativeEvent: { layout: { y: number } } }) => {

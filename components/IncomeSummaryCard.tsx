@@ -4,9 +4,11 @@ import { useRouter } from "expo-router";
 import { INCOME_SUMMARY, formatRupiah } from "../constants/income";
 import { colors } from "../constants/colors";
 import { fonts } from "../constants/typography";
+import { useTodayIncome } from "../store/incomeStore";
 
 export default function IncomeSummaryCard() {
   const router = useRouter();
+  const today = useTodayIncome();
 
   return (
     <View style={styles.card}>
@@ -27,7 +29,7 @@ export default function IncomeSummaryCard() {
       </View>
 
       <Text style={styles.helperText}>Total pendapatan hari ini</Text>
-      <Text style={styles.total}>{formatRupiah(INCOME_SUMMARY.total)}</Text>
+      <Text style={styles.total}>{formatRupiah(today.total)}</Text>
       <Text style={styles.sectionTitle}>Rincian Pendapatan</Text>
       
       <View style={styles.breakdown}>
@@ -36,9 +38,9 @@ export default function IncomeSummaryCard() {
         </View>
         <View style={styles.breakdownCopy}>
           <Text style={styles.breakdownTitle}>Biaya Ongkir</Text>
-          <Text style={styles.breakdownSubtitle}>10 pengantaran sukses</Text>
+          <Text style={styles.breakdownSubtitle}>{today.deliveries} pengantaran sukses</Text>
         </View>
-        <Text style={styles.breakdownAmount}>{formatRupiah(INCOME_SUMMARY.shipping)}</Text>
+        <Text style={styles.breakdownAmount}>{formatRupiah(today.shipping)}</Text>
       </View>
       <View style={styles.breakdown}>
         <View style={[styles.breakdownIcon, styles.bonusIcon]}>
@@ -48,7 +50,7 @@ export default function IncomeSummaryCard() {
           <Text style={styles.breakdownTitle}>Bonus Insentif</Text>
           <Text style={styles.breakdownSubtitle}>-</Text>
         </View>
-        <Text style={styles.bonusAmount}>+{formatRupiah(INCOME_SUMMARY.incentive)}</Text>
+        <Text style={styles.bonusAmount}>+{formatRupiah(today.incentive)}</Text>
       </View>
     </View>
   );

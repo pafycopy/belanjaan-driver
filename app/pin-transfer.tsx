@@ -5,10 +5,10 @@ import { Alert, Pressable, SafeAreaView, StyleSheet, Text, View } from "react-na
 import { colors } from "../constants/colors";
 import { BANKS } from "../constants/wallet";
 import { fonts } from "../constants/typography";
-import { verifyPin } from "../services/pin";
+import { ACCOUNT_PIN_LENGTH, verifyPin } from "../services/pin";
 import { useWalletStore } from "../store/walletStore";
 
-const PIN_LENGTH = 4;
+const PIN_LENGTH = ACCOUNT_PIN_LENGTH; // PIN yang sama dengan PIN keamanan akun (6 digit)
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"] as const;
 
 export default function PinTransferScreen() {
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   top: { alignItems: "center", marginTop: 90, gap: 6 },
   title: { color: colors.textPrimary, fontFamily: fonts.bold, fontSize: 15 },
   subtitle: { color: colors.textSecondary, fontFamily: fonts.regular, fontSize: 11 },
-  dots: { flexDirection: "row", gap: 18, marginTop: 14 },
+  dots: { flexDirection: "row", gap: 16, marginTop: 14 },
   dot: { width: 11, height: 11, borderRadius: 6, borderWidth: 1.5, borderColor: colors.primaryDark },
   dotFilled: { backgroundColor: colors.primaryDark },
   dotError: { borderColor: colors.danger },

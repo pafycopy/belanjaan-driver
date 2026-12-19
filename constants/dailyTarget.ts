@@ -1,3 +1,3 @@
-// SEMENTARA: target & progres order harian. Nanti dari backend.
-export const DAILY_ORDER_TARGET = 10;
-export const MOCK_COMPLETED_TODAY = 10;
+// SEMENTARA: target order harian. Nanti dari backend.
+// Jumlah order yang sudah selesai hari ini diambil dari store pendapatan (useTodayIncome).
+export const DAILY_ORDER_TARGET = 15;

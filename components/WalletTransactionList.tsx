@@ -17,6 +17,7 @@ import { useWalletStore } from "../store/walletStore";
 type IconName = ComponentProps<typeof MaterialCommunityIcons>["name"];
 
 const KIND_STYLE: Record<TransactionKind, { icon: IconName; bg: string; fg: string }> = {
+  commission: { icon: "moped", bg: colors.successBg, fg: colors.successText },
   payment: { icon: "arrow-bottom-left", bg: colors.successBg, fg: colors.successText },
   transfer: { icon: "arrow-top-right", bg: "#fee2e2", fg: colors.danger },
   refund: { icon: "arrow-top-right", bg: "#fee2e2", fg: colors.danger },
