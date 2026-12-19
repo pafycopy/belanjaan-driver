@@ -119,7 +119,7 @@ export default function ActiveOrderView({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={isBatch}
       >
-        <View style={styles.handle} />
+        
 
         <Pressable style={styles.routePill} onPress={openRoute} accessibilityRole="button">
           <Text style={styles.routePillText}>Lihat Rute</Text>

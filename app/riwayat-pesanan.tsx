@@ -2,11 +2,13 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
-import { ORDER_HISTORY, formatOrderTotal } from "../constants/orderHistory";
+import { formatOrderTotal } from "../constants/orderHistory";
 import { fonts } from "../constants/typography";
+import { useTodayOrderHistory } from "../store/incomeStore";
 
 export default function OrderHistoryScreen() {
   const router = useRouter();
+  const orders = useTodayOrderHistory();
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -26,7 +28,7 @@ export default function OrderHistoryScreen() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionTitle}>Riwayat Pesanan</Text>
-        {ORDER_HISTORY.map((order) => (
+        {orders.map((order) => (
           <View key={order.id} style={styles.orderCard}>
             <View style={styles.orderInfo}>
               <Text style={styles.orderCode}>{order.orderCode}</Text>

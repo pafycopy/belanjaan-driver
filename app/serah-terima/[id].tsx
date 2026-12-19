@@ -128,7 +128,12 @@ export default function HandoverProofScreen() {
         amount: shipping + incentive,
         orderCode: `#${order.id}`,
       });
-      useIncomeStore.getState().recordDelivery({ shipping, incentive });
+      useIncomeStore.getState().recordDelivery({
+        shipping,
+        incentive,
+        orderCode: `#${order.id}`,
+        customerName: d?.buyerName ?? "-",
+      });
     }
     completeOrder(order.id);
     setStage("done");

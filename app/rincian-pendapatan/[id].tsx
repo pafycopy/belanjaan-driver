@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import IncomeDetailSummaryCard from "../../components/IncomeDetailSummaryCard";
 import { colors } from "../../constants/colors";
-import { INCOME_HISTORY } from "../../constants/income";
+import { INCOME_HISTORY, INCOME_ORDERS } from "../../constants/income";
 import { ORDER_HISTORY, formatOrderTotal } from "../../constants/orderHistory";
 import { fonts } from "../../constants/typography";
 
@@ -16,6 +16,9 @@ export default function IncomeDetailScreen() {
   const incomeItem = [...INCOME_HISTORY.daily, ...INCOME_HISTORY.weekly].find(
     (item) => item.id === id,
   );
+
+  // Pesanan di hari/minggu ini; jumlah totalnya sama dengan angka pendapatan di kartu atas
+  const orders = (id && INCOME_ORDERS[id]) || ORDER_HISTORY;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -43,7 +46,7 @@ export default function IncomeDetailScreen() {
         />
 
         <Text style={styles.sectionTitle}>Riwayat Pesanan</Text>
-        {ORDER_HISTORY.map((order) => (
+        {orders.map((order) => (
           <View key={order.id} style={styles.orderCard}>
             <View style={styles.orderInfo}>
               <Text style={styles.orderCode}>{order.orderCode}</Text>

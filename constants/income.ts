@@ -1,3 +1,5 @@
+import { ORDER_HISTORY, buildHistoryOrders, sumOrders, type OrderHistoryItem } from "./orderHistory";
+
 export type IncomePeriod = "daily" | "weekly";
 
 export type IncomeHistoryItem = {
@@ -10,24 +12,45 @@ export type IncomeHistoryItem = {
   incentive: number;
 };
 
+const TODAY = sumOrders(ORDER_HISTORY);
+
+// Ringkasan hari ini = penjumlahan riwayat pesanan hari ini (ORDER_HISTORY), jadi selalu sama.
 export const INCOME_SUMMARY = {
   dateLabel: "Hari Ini, Rabu 02 Nov",
-  total: 110_000,
-  shipping: 100_000,
-  incentive: 10_000,
-  deliveries: 10, // jumlah pengantaran sukses hari ini (data contoh)
-} as const;
+  total: TODAY.total,
+  shipping: TODAY.shipping,
+  incentive: TODAY.incentive,
+  deliveries: ORDER_HISTORY.length, // jumlah pengantaran sukses hari ini (data contoh)
+};
 
+// Daftar pesanan di balik tiap kartu riwayat (id kartu -> pesanan). Angka kartu dihitung dari
+// daftar ini, jadi saat "Lihat Rincian" dibuka jumlah pesanannya pasti sama dengan angka pendapatan.
+export const INCOME_ORDERS: Record<string, OrderHistoryItem[]> = {
+  "daily-1": buildHistoryOrders(1, 8),
+  "daily-2": buildHistoryOrders(2, 7),
+  "daily-3": buildHistoryOrders(3, 6),
+  "weekly-1": buildHistoryOrders(4, 28, 4),
+  "weekly-2": buildHistoryOrders(5, 21, 3),
+  "weekly-3": buildHistoryOrders(6, 28, 4),
+};
+
+function makeIncomeItem(id: string, dateLabel: string): IncomeHistoryItem {
+  const orders = INCOME_ORDERS[id];
+  const sum = sumOrders(orders);
+  return { id, dateLabel, orderCount: orders.length, amount: sum.total, shipping: sum.shipping, incentive: sum.incentive };
+}
+
+// Tanggal tiap hari dan tiap minggu berbeda (urut dari yang terbaru)
 export const INCOME_HISTORY: Record<IncomePeriod, IncomeHistoryItem[]> = {
   daily: [
-    { id: "daily-1", dateLabel: "Sabtu, 27 Okt", orderCount: 8, amount: 15_000, shipping: 15_000, incentive: 0 },
-    { id: "daily-2", dateLabel: "Sabtu, 27 Okt", orderCount: 8, amount: 15_000, shipping: 15_000, incentive: 0 },
-    { id: "daily-3", dateLabel: "Sabtu, 27 Okt", orderCount: 8, amount: 15_000, shipping: 15_000, incentive: 0 },
+    makeIncomeItem("daily-1", "Selasa, 01 Nov"),
+    makeIncomeItem("daily-2", "Senin, 31 Okt"),
+    makeIncomeItem("daily-3", "Minggu, 30 Okt"),
   ],
   weekly: [
-    { id: "weekly-1", dateLabel: "Sabtu, 27 Okt–3 Nov", orderCount: 8, amount: 115_000, shipping: 105_000, incentive: 10_000 },
-    { id: "weekly-2", dateLabel: "Sabtu, 27 Okt–3 Nov", orderCount: 8, amount: 115_000, shipping: 105_000, incentive: 10_000 },
-    { id: "weekly-3", dateLabel: "Sabtu, 27 Okt–3 Nov", orderCount: 8, amount: 115_000, shipping: 105_000, incentive: 10_000 },
+    makeIncomeItem("weekly-1", "Senin, 24–30 Okt"),
+    makeIncomeItem("weekly-2", "Senin, 17–23 Okt"),
+    makeIncomeItem("weekly-3", "Senin, 10–16 Okt"),
   ],
 };
 
