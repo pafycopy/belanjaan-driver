@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   Alert,
   Image,
@@ -13,6 +13,7 @@ import {
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import ConfettiBurst from "../../components/ConfettiBurst";
 import { colors } from "../../constants/colors";
 import { DAILY_ORDER_TARGET, MOCK_COMPLETED_TODAY } from "../../constants/dailyTarget";
 import { fonts } from "../../constants/typography";
@@ -43,11 +44,6 @@ export default function HandoverProofScreen() {
   const [uri, setUri] = useState<string | null>(null);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [stage, setStage] = useState<Stage>(null);
-
-  const clearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (clearTimer.current) clearTimeout(clearTimer.current);
-  }, []);
 
   if (!order) {
     return (
@@ -115,11 +111,15 @@ export default function HandoverProofScreen() {
 
   // Kembali ke menu utama. Data pesanan baru dikosongkan setelah layar tertutup
   // supaya layar yang sedang menutup tidak sempat menampilkan "Pesanan tidak ditemukan".
+  // Catatan: setTimeout ini sengaja TIDAK disimpan di ref + dibatalkan saat unmount —
+  // layar ini justru unmount begitu dismissAll()/navigate() jalan, jadi kalau timer
+  // dibatalkan saat unmount, clear() tidak akan pernah jalan dan kartu pesanan di
+  // halaman Pesanan tidak pernah hilang.
   const leaveTo = (href: "/" | "/pendapatan") => {
     setStage(null);
     router.dismissAll();
     router.navigate(href);
-    clearTimer.current = setTimeout(clear, 600);
+    setTimeout(clear, 600);
   };
 
   // Kembali ke layar Selesaikan Pesanan (tahap mengantar) untuk pesanan berikutnya
@@ -257,6 +257,7 @@ export default function HandoverProofScreen() {
 
           {stage === "done" ? (
             <View style={styles.doneCard}>
+              <ConfettiBurst active={stage === "done"} />
               <View style={styles.checkRing}>
                 <View style={styles.checkCircle}>
                   <MaterialCommunityIcons name="check" size={30} color={colors.white} />
@@ -424,7 +425,7 @@ const styles = StyleSheet.create({
   confirmYesText: { fontFamily: fonts.semiBold, fontSize: 12, color: colors.white },
 
   // Pop-up "Pengantaran Selesai!"
-  doneCard: { width: "100%", backgroundColor: "#eef0f2", borderRadius: 20, paddingHorizontal: 14, paddingTop: 20, paddingBottom: 14, alignItems: "center", gap: 8 },
+  doneCard: { width: "100%", backgroundColor: "#eef0f2", borderRadius: 20, paddingHorizontal: 14, paddingTop: 20, paddingBottom: 14, alignItems: "center", gap: 8, overflow: "hidden" },
   checkRing: { width: 64, height: 64, borderRadius: 32, backgroundColor: "#c8e6d0", alignItems: "center", justifyContent: "center" },
   checkCircle: { width: 46, height: 46, borderRadius: 23, backgroundColor: colors.primaryDark, alignItems: "center", justifyContent: "center" },
   orderPill: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: colors.successBg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },

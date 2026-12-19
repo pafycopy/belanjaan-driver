@@ -17,7 +17,9 @@ export default function OrdersScreen() {
   const router = useRouter();
   const mode = useDriverStore(selectDriverMode);
   const setOnline = useDriverStore((s) => s.setOnline);
-  const activeOrders = useActiveOrderStore((s) => s.orders);
+  // Fallback ke [] kalau store belum siap / state tidak terduga — mencegah
+  // "Cannot read property 'id' of undefined" saat render pertama.
+  const activeOrders = useActiveOrderStore((s) => s.orders) ?? [];
   const setActiveOrders = useActiveOrderStore((s) => s.setOrders);
 
   // TODO(sementara): ganti dengan order yang masuk lewat socket/realtime dari
@@ -33,6 +35,7 @@ export default function OrdersScreen() {
   };
 
   const handleAccept = (orders: IncomingOrder[]) => {
+    if (orders.length === 0) return;
     setIncomingOrders(null);
     setActiveOrders(orders);
     router.push(`/order/${orders[0].id}`);
@@ -45,15 +48,21 @@ export default function OrdersScreen() {
 
   // Pesanan yang sudah diterima (lewat popup di atas) tampil sebagai kartu di sini,
   // supaya driver bisa kembali ke halaman Pesanan Masuk kapan saja dengan tap kartu.
-  const hasActiveOrders = activeOrders.length > 0;
-  const goToActiveOrder = () => router.push(`/order/${activeOrders[0].id}`);
+  // Buang entri kosong/tak terduga sebelum dirender — sumber paling umum dari
+  // "Cannot read property 'id' of undefined" di FlatList.
+  const validActiveOrders = activeOrders.filter((order): order is IncomingOrder => !!order?.id);
+  const hasActiveOrders = validActiveOrders.length > 0;
+  const goToActiveOrder = () => {
+    if (!validActiveOrders[0]) return;
+    router.push(`/order/${validActiveOrders[0].id}`);
+  };
 
   return (
     <View style={styles.container}>
       <View style={styles.content}>
         {hasActiveOrders ? (
           <FlatList
-            data={activeOrders}
+            data={validActiveOrders}
             keyExtractor={(order) => order.id}
             contentContainerStyle={styles.list}
             renderItem={({ item }) => (
