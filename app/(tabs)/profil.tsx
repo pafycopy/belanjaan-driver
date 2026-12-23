@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import LogoutButton from "../../components/LogoutButton";
 import ProfileHeaderCard from "../../components/ProfileHeaderCard";
 import ProfileInfoList from "../../components/ProfileInfoList";
@@ -11,9 +11,17 @@ import { useDriverProfile } from "../../hooks/useDriverProfile";
 import { useActiveOrderStore } from "../../store/activeOrderStore";
 import { useAuthStore } from "../../store/authStore";
 import { useDriverStore } from "../../store/driverStore";
+import { useIncomeStore } from "../../store/incomeStore";
 import { useLoginFlowStore } from "../../store/loginFlowStore";
 import { useProfileStore } from "../../store/profileStore";
 import { useRegisterStore } from "../../store/registerStore";
+import { useWalletStore } from "../../store/walletStore";
+
+// Menu Informasi yang halamannya sudah ada
+const MENU_ROUTES: Record<string, Href> = {
+  "poin-pelanggaran": "/poin-pelanggaran",
+  "syarat-ketentuan": "/syarat-ketentuan",
+};
 
 export default function ProfilScreen() {
   const router = useRouter();
@@ -22,7 +30,12 @@ export default function ProfilScreen() {
   const [autoAccept, setAutoAccept] = useState(false);
 
   const handleMenuPress = (key: string) => {
-    // TODO: arahkan ke halaman masing-masing menu
+    const route = MENU_ROUTES[key];
+    if (route) {
+      router.push(route);
+      return;
+    }
+    // TODO: arahkan ke halaman menu lainnya
     console.log("menu ditekan:", key);
   };
 
@@ -34,6 +47,9 @@ export default function ProfilScreen() {
     logout();
     useRegisterStore.getState().reset();
     useProfileStore.getState().reset();
+    // Pendapatan dan dompet sesi ini ikut dibersihkan supaya tidak terbawa ke akun berikutnya
+    useIncomeStore.getState().reset();
+    useWalletStore.getState().reset();
     router.replace("/welcome");
   };
 

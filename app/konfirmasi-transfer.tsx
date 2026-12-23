@@ -12,7 +12,7 @@ import {
   makeMockTransferId,
 } from "../constants/wallet";
 import { fonts } from "../constants/typography";
-import { useWalletStore } from "../store/walletStore";
+import { getWalletBalance } from "../store/walletStore";
 
 export default function TransferConfirmationScreen() {
   const router = useRouter();
@@ -28,7 +28,7 @@ export default function TransferConfirmationScreen() {
   const accountNumber = params.accountNumber ?? "";
   const ownerName = params.ownerName ?? "-";
   const note = (params.note ?? "").trim();
-  const [balance] = useState(() => useWalletStore.getState().balance);
+  const [balance] = useState(() => getWalletBalance());
 
   const confirm = () => {
     router.push({

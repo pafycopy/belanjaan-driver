@@ -1,9 +1,9 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
-import { INCOME_SUMMARY, formatRupiah } from "../constants/income";
+import { formatRupiah } from "../constants/income";
 import { fonts } from "../constants/typography";
-import { useTodayIncome } from "../store/incomeStore";
+import { useTodayIncome, useTodayLabel } from "../store/incomeStore";
 
 type Props = {
   dateLabel?: string;
@@ -19,13 +19,14 @@ type Props = {
 /** Ringkasan pendapatan khusus halaman Rincian Pendapatan. */
 export default function IncomeDetailSummaryCard({ dateLabel, total, shipping, incentive, orderCount }: Props) {
   const today = useTodayIncome();
+  const todayLabel = useTodayLabel();
   const totalValue = total ?? today.total;
   const shippingValue = shipping ?? today.shipping;
   const incentiveValue = incentive ?? today.incentive;
 
   return (
     <View style={styles.card}>
-      <Text style={styles.date}>{dateLabel ?? INCOME_SUMMARY.dateLabel}</Text>
+      <Text style={styles.date}>{dateLabel ?? todayLabel}</Text>
       <Text style={styles.total}>{formatRupiah(totalValue)}</Text>
       <Text style={styles.title}>Rincian Pendapatan</Text>
 
@@ -36,7 +37,7 @@ export default function IncomeDetailSummaryCard({ dateLabel, total, shipping, in
           </View>
           <View style={styles.breakdownCopy}>
             <Text style={styles.breakdownTitle}>Biaya Ongkir</Text>
-            <Text style={styles.breakdownSubtitle}>{orderCount ?? 10} pengantaran sukses</Text>
+            <Text style={styles.breakdownSubtitle}>{orderCount ?? today.deliveries} pengantaran sukses</Text>
           </View>
           <Text style={styles.amount}>{formatRupiah(shippingValue)}</Text>
         </View>

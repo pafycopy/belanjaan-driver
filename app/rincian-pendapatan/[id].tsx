@@ -4,21 +4,23 @@ import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from "rea
 import IncomeDetailSummaryCard from "../../components/IncomeDetailSummaryCard";
 import { colors } from "../../constants/colors";
 import { INCOME_HISTORY, INCOME_ORDERS } from "../../constants/income";
-import { ORDER_HISTORY, formatOrderTotal } from "../../constants/orderHistory";
+import { formatOrderTotal } from "../../constants/orderHistory";
 import { fonts } from "../../constants/typography";
+import { useTodayOrderHistory } from "../../store/incomeStore";
 
 // Dibuka dari tombol "Lihat Rincian" di halaman Pendapatan.
 // `id` = id item riwayat pendapatan, mis. "daily-1" atau "weekly-2".
 export default function IncomeDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const todayOrders = useTodayOrderHistory();
 
   const incomeItem = [...INCOME_HISTORY.daily, ...INCOME_HISTORY.weekly].find(
     (item) => item.id === id,
   );
 
   // Pesanan di hari/minggu ini; jumlah totalnya sama dengan angka pendapatan di kartu atas
-  const orders = (id && INCOME_ORDERS[id]) || ORDER_HISTORY;
+  const orders = (id && INCOME_ORDERS[id]) || todayOrders;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -46,6 +48,9 @@ export default function IncomeDetailScreen() {
         />
 
         <Text style={styles.sectionTitle}>Riwayat Pesanan</Text>
+        {orders.length === 0 ? (
+          <Text style={styles.empty}>Belum ada pesanan yang selesai.</Text>
+        ) : null}
         {orders.map((order) => (
           <View key={order.id} style={styles.orderCard}>
             <View style={styles.orderInfo}>
@@ -83,6 +88,7 @@ const styles = StyleSheet.create({
   headerSpacer: { width: 32 },
   content: { paddingHorizontal: 12, paddingTop: 12, paddingBottom: 22, gap: 10 },
   sectionTitle: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 15, marginTop: 2 },
+  empty: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, textAlign: "center", paddingVertical: 32 },
   orderCard: {
     minHeight: 64,
     backgroundColor: colors.white,

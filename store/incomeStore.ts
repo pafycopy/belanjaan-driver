@@ -1,5 +1,7 @@
 import { create } from "zustand";
-import { INCOME_SUMMARY } from "../constants/income";
+import { INCOME_HISTORY, INCOME_SUMMARY, type IncomeHistoryItem, type IncomePeriod } from "../constants/income";
+import { useIsNewAccount } from "../hooks/useIsNewAccount";
+import { todayLabelId } from "../utils/dateId";
 import { ORDER_HISTORY, type OrderHistoryItem } from "../constants/orderHistory";
 
 // Tambahan pendapatan hari ini dari pesanan yang diselesaikan di aplikasi.
@@ -52,24 +54,40 @@ export const useIncomeStore = create<IncomeState>((set) => ({
   reset: () => set({ addedShipping: 0, addedIncentive: 0, addedDeliveries: 0, completedOrders: [] }),
 }));
 
-// Riwayat pesanan hari ini = pesanan yang baru selesai (terbaru di atas) + data contoh
+// Riwayat pesanan hari ini = pesanan yang baru selesai (terbaru di atas).
+// Akun lama ditambah data contoh; akun baru mulai dari kosong.
 export function useTodayOrderHistory(): OrderHistoryItem[] {
+  const isNew = useIsNewAccount();
   const completedOrders = useIncomeStore((state) => state.completedOrders);
-  return [...completedOrders, ...ORDER_HISTORY];
+  return isNew ? completedOrders : [...completedOrders, ...ORDER_HISTORY];
 }
 
-// Pendapatan hari ini = data dasar + pesanan yang baru selesai
+// Riwayat pendapatan hari/minggu sebelumnya. Akun baru belum punya.
+export function useIncomeHistory(period: IncomePeriod): IncomeHistoryItem[] {
+  const isNew = useIsNewAccount();
+  return isNew ? [] : INCOME_HISTORY[period];
+}
+
+// "Hari Ini, Minggu 20 Des". Akun lama masih memakai tanggal data contoh.
+export function useTodayLabel(): string {
+  const isNew = useIsNewAccount();
+  return isNew ? todayLabelId() : INCOME_SUMMARY.dateLabel;
+}
+
+// Pendapatan hari ini = data dasar + pesanan yang baru selesai. Akun baru: dasarnya nol.
 export function useTodayIncome() {
+  const isNew = useIsNewAccount();
   const addedShipping = useIncomeStore((state) => state.addedShipping);
   const addedIncentive = useIncomeStore((state) => state.addedIncentive);
   const addedDeliveries = useIncomeStore((state) => state.addedDeliveries);
 
-  const shipping = INCOME_SUMMARY.shipping + addedShipping;
-  const incentive = INCOME_SUMMARY.incentive + addedIncentive;
+  const base = isNew ? { shipping: 0, incentive: 0, deliveries: 0 } : INCOME_SUMMARY;
+  const shipping = base.shipping + addedShipping;
+  const incentive = base.incentive + addedIncentive;
   return {
     shipping,
     incentive,
     total: shipping + incentive,
-    deliveries: INCOME_SUMMARY.deliveries + addedDeliveries,
+    deliveries: base.deliveries + addedDeliveries,
   };
 }

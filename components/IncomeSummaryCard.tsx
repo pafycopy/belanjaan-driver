@@ -1,21 +1,22 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { INCOME_SUMMARY, formatRupiah } from "../constants/income";
+import { formatRupiah } from "../constants/income";
 import { colors } from "../constants/colors";
 import { fonts } from "../constants/typography";
-import { useTodayIncome } from "../store/incomeStore";
+import { useTodayIncome, useTodayLabel } from "../store/incomeStore";
 
 export default function IncomeSummaryCard() {
   const router = useRouter();
   const today = useTodayIncome();
+  const todayLabel = useTodayLabel();
 
   return (
     <View style={styles.card}>
       <View style={styles.dateRow}>
         <View style={styles.dateLabel}>
           <MaterialCommunityIcons name="calendar-month-outline" size={17} color={colors.primaryDark} />
-          <Text style={styles.dateText}>{INCOME_SUMMARY.dateLabel}</Text>
+          <Text style={styles.dateText}>{todayLabel}</Text>
         </View>
         <Pressable
           style={styles.historyButton}

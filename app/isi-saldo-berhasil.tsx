@@ -8,13 +8,13 @@ import { colors } from "../constants/colors";
 import {
   MOCK_VA_NUMBER,
   PAYMENT_METHOD_LABEL,
-  WALLET,
   formatDateTimeId,
   formatRp,
   formatSignedRp,
 } from "../constants/wallet";
 import { fonts } from "../constants/typography";
-import { useWalletStore } from "../store/walletStore";
+import { useWalletOwner } from "../hooks/useWalletOwner";
+import { useWalletBalance } from "../store/walletStore";
 
 export default function TopUpSuccessScreen() {
   const router = useRouter();
@@ -23,7 +23,8 @@ export default function TopUpSuccessScreen() {
   const method = params.method === "qris" ? "qris" : "bca";
   const txId = params.txId ?? "-";
   const paidAt = useMemo(() => formatDateTimeId(new Date()), []);
-  const balanceAfter = useWalletStore((state) => state.balance); // top up sudah dicatat di layar konfirmasi
+  const { ownerName } = useWalletOwner();
+  const balanceAfter = useWalletBalance(); // top up sudah dicatat di layar konfirmasi
   const balanceBefore = balanceAfter - amount;
 
   const shareReceipt = () => {
@@ -33,7 +34,7 @@ export default function TopUpSuccessScreen() {
         `ID Transaksi: #${txId}`,
         `Nominal: ${formatRp(amount)}`,
         `Metode: ${PAYMENT_METHOD_LABEL[method]}`,
-        `Penerima: ${WALLET.ownerName}`,
+        `Penerima: ${ownerName}`,
         `Waktu: ${paidAt}`,
       ].join("\n"),
     });
@@ -116,7 +117,7 @@ export default function TopUpSuccessScreen() {
           </View>
           <View style={styles.row}>
             <Text style={styles.rowLabel}>Penerima</Text>
-            <Text style={styles.rowValue}>{WALLET.ownerName}</Text>
+            <Text style={styles.rowValue}>{ownerName}</Text>
           </View>
 
           <View style={styles.receiptActions}>

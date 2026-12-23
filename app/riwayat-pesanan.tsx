@@ -28,6 +28,9 @@ export default function OrderHistoryScreen() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionTitle}>Riwayat Pesanan</Text>
+        {orders.length === 0 ? (
+          <Text style={styles.empty}>Belum ada pesanan yang selesai hari ini.</Text>
+        ) : null}
         {orders.map((order) => (
           <View key={order.id} style={styles.orderCard}>
             <View style={styles.orderInfo}>
@@ -65,6 +68,7 @@ const styles = StyleSheet.create({
   headerSpacer: { width: 32 },
   content: { paddingHorizontal: 12, paddingTop: 14, paddingBottom: 20, gap: 10 },
   sectionTitle: { color: colors.textPrimary, fontFamily: fonts.medium, fontSize: 15, marginBottom: 2 },
+  empty: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, textAlign: "center", paddingVertical: 32 },
   orderCard: {
     minHeight: 64,
     backgroundColor: colors.white,

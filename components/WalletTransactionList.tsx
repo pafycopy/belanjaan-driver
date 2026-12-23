@@ -12,7 +12,7 @@ import {
   type WalletTransaction,
 } from "../constants/wallet";
 import { fonts } from "../constants/typography";
-import { useWalletStore } from "../store/walletStore";
+import { useWalletTransactions } from "../store/walletStore";
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>["name"];
 
@@ -44,7 +44,7 @@ function matchesFilter(item: WalletTransaction, filter: TransactionFilter) {
 }
 
 export default function WalletTransactionList({ filter, onFilterChange }: Props) {
-  const transactions = useWalletStore((state) => state.transactions);
+  const transactions = useWalletTransactions();
   const items = transactions.filter((item) => matchesFilter(item, filter));
 
   const nextFilter = () => {

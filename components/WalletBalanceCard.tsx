@@ -2,8 +2,9 @@ import { useState } from "react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { colors } from "../constants/colors";
-import { WALLET, formatRp } from "../constants/wallet";
-import { useWalletStore } from "../store/walletStore";
+import { formatRp } from "../constants/wallet";
+import { useWalletOwner } from "../hooks/useWalletOwner";
+import { useWalletBalance } from "../store/walletStore";
 import { fonts } from "../constants/typography";
 
 type Props = {
@@ -13,7 +14,8 @@ type Props = {
 
 export default function WalletBalanceCard({ onTopUp, onTransfer }: Props) {
   const [hidden, setHidden] = useState(false);
-  const balance = useWalletStore((state) => state.balance);
+  const balance = useWalletBalance();
+  const { mainAccount } = useWalletOwner();
 
   return (
     <View style={styles.card}>
@@ -57,7 +59,7 @@ export default function WalletBalanceCard({ onTopUp, onTransfer }: Props) {
       <View style={styles.accountPill}>
         <MaterialCommunityIcons name="bank-outline" size={14} color="rgba(255,255,255,0.85)" />
         <Text style={styles.accountText} numberOfLines={1}>
-          Rekening Utama: {WALLET.mainAccount}
+          Rekening Utama: {mainAccount}
         </Text>
       </View>
     </View>

@@ -1,15 +1,16 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { INCOME_HISTORY, formatRupiah } from "../constants/income";
+import { formatRupiah } from "../constants/income";
 import type { IncomePeriod } from "../constants/income";
 import { colors } from "../constants/colors";
 import { fonts } from "../constants/typography";
+import { useIncomeHistory } from "../store/incomeStore";
 
 type Props = { period: IncomePeriod; onPeriodChange: (period: IncomePeriod) => void };
 
 export default function IncomeHistory({ period, onPeriodChange }: Props) {
   const router = useRouter();
-  const items = INCOME_HISTORY[period];
+  const items = useIncomeHistory(period);
 
   return (
     <View style={styles.card}>
@@ -33,6 +34,11 @@ export default function IncomeHistory({ period, onPeriodChange }: Props) {
       </View>
 
       <View style={styles.list}>
+        {items.length === 0 ? (
+          <Text style={styles.empty}>
+            {period === "daily" ? "Belum ada riwayat pendapatan harian." : "Belum ada riwayat pendapatan mingguan."}
+          </Text>
+        ) : null}
         {items.map((item) => (
           <View key={item.id} style={styles.historyItem}>
             <View style={styles.historyCopy}>
@@ -70,6 +76,7 @@ const styles = StyleSheet.create({
   segmentText: { color: colors.textSecondary, fontFamily: fonts.medium, fontSize: 12 },
   segmentTextActive: { color: colors.primaryDark, fontFamily: fonts.semiBold },
   list: { gap: 4 },
+  empty: { color: colors.textMuted, fontFamily: fonts.regular, fontSize: 12, textAlign: "center", paddingVertical: 24 },
   historyItem: { minHeight: 62, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.divider, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   historyCopy: { flexDirection: "row", alignItems: "center", flexShrink: 1 },
   date: { color: colors.primaryDark, fontFamily: fonts.semiBold, fontSize: 12 },

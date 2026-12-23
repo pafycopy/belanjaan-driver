@@ -27,7 +27,7 @@ import {
 } from "../constants/wallet";
 import { fonts } from "../constants/typography";
 import { lookupAccountName } from "../services/bank";
-import { useWalletStore } from "../store/walletStore";
+import { useWalletBalance } from "../store/walletStore";
 
 type LookupState =
   | { status: "idle" }
@@ -42,7 +42,7 @@ export default function TransferScreen() {
   const [lookup, setLookup] = useState<LookupState>({ status: "idle" });
   const [amountText, setAmountText] = useState("");
   const [note, setNote] = useState("");
-  const balance = useWalletStore((state) => state.balance);
+  const balance = useWalletBalance();
   const lookupId = useRef(0); // untuk mengabaikan hasil cek yang sudah usang
 
   const amount = Number(amountText) || 0;

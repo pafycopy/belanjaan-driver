@@ -8,12 +8,12 @@ import { colors } from "../constants/colors";
 import {
   MOCK_VA_NUMBER,
   PAYMENT_METHOD_LABEL,
-  WALLET,
   formatRp,
   makeMockTransactionId,
 } from "../constants/wallet";
 import { fonts } from "../constants/typography";
-import { useWalletStore } from "../store/walletStore";
+import { useWalletOwner } from "../hooks/useWalletOwner";
+import { getWalletBalance, useWalletStore } from "../store/walletStore";
 
 export default function TopUpConfirmationScreen() {
   const router = useRouter();
@@ -23,7 +23,8 @@ export default function TopUpConfirmationScreen() {
   const isVa = method === "bca";
   const [checking, setChecking] = useState(false);
   // Saldo dicatat saat layar dibuka supaya tidak ikut berubah saat top up dicatat
-  const [balance] = useState(() => useWalletStore.getState().balance);
+  const [balance] = useState(() => getWalletBalance());
+  const { ownerName } = useWalletOwner();
   const txId = useMemo(() => makeMockTransactionId(method, new Date()), [method]);
 
   const updateStatus = async () => {
@@ -86,7 +87,7 @@ export default function TopUpConfirmationScreen() {
 
           <View style={styles.row}>
             <Text style={styles.rowLabel}>Tujuan Saldo</Text>
-            <Text style={styles.rowValue}>{WALLET.ownerName}</Text>
+            <Text style={styles.rowValue}>{ownerName}</Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.rowLabel}>Saldo Saat Ini</Text>

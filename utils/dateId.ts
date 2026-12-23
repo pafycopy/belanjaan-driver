@@ -34,3 +34,12 @@ export function monthYearFromInput(value: string): string {
   if (!match) return value;
   return `${MONTHS[Number(match[2]) - 1] ?? match[2]} ${match[3]}`;
 }
+
+const DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+
+// "Hari Ini, Minggu 20 Des" (WIB)
+export function todayLabelId(now: number = Date.now()): string {
+  const wib = new Date(now + 7 * 60 * 60 * 1000);
+  const day = String(wib.getUTCDate()).padStart(2, "0");
+  return `Hari Ini, ${DAYS[wib.getUTCDay()]} ${day} ${MONTHS[wib.getUTCMonth()]}`;
+}
