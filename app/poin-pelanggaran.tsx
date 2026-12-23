@@ -6,7 +6,7 @@ import { ADMIN_PHONE } from "../constants/support";
 import { fonts } from "../constants/typography";
 import { VIOLATION_LIMIT, VIOLATION_RULES, type ViolationLevelId } from "../constants/violations";
 import { useViolations } from "../hooks/useViolations";
-import { formatDateId } from "../utils/dateId";
+import { formatDateWib } from "../utils/dateId";
 
 const ORANGE = "#ea580c";
 const ORANGE_BG = "#ffedd5";
@@ -92,7 +92,7 @@ export default function ViolationPointsScreen() {
                 <Text style={styles.recordNote}>{item.note}</Text>
                 <Text style={styles.recordMeta}>
                   {item.orderCode ? `${item.orderCode} • ` : ""}
-                  {formatDateId(item.date)}
+                  {formatDateWib(item.date)}
                 </Text>
               </View>
               <View style={styles.pointBadge}>

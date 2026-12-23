@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  Alert,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -111,8 +110,7 @@ export default function LoginScreen() {
 
             <Pressable
               style={({ pressed }) => [styles.secondaryButton, pressed && styles.pressed]}
-              // TODO: alur pemulihan akun belum dibuat
-              onPress={() => Alert.alert("Segera hadir", "Pemulihan akun belum tersedia.")}
+              onPress={() => router.push("/pulihkan-akun")}
               accessibilityRole="button"
             >
               <Text style={styles.secondaryText}>Pulihkan Akun</Text>

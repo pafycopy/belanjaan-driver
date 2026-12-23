@@ -9,7 +9,7 @@ const BOX = 84; // ruang untuk gelombang yang membesar
 
 // Ceklis "hidup": lingkaran muncul membal, tanda centang menyusul sambil berputar sedikit,
 // lalu cincin bernapas pelan dan gelombang halus memancar berulang.
-export default function AnimatedCheck() {
+export default function AnimatedCheck({ label = "Pengantaran selesai" }: { label?: string }) {
   const ringScale = useRef(new Animated.Value(0)).current;
   const circleScale = useRef(new Animated.Value(0)).current;
   const checkScale = useRef(new Animated.Value(0)).current;
@@ -66,7 +66,7 @@ export default function AnimatedCheck() {
   const rotate = checkTurn.interpolate({ inputRange: [0, 1], outputRange: ["-35deg", "0deg"] });
 
   return (
-    <View style={styles.box} accessibilityLabel="Pengantaran selesai">
+    <View style={styles.box} accessibilityLabel={label}>
       <Animated.View style={[styles.wave, { opacity: waveOpacity, transform: [{ scale: waveScale }] }]} />
       <Animated.View style={[styles.ring, { transform: [{ scale: Animated.multiply(ringScale, breatheScale) }] }]}>
         <Animated.View style={[styles.circle, { transform: [{ scale: circleScale }] }]}>

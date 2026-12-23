@@ -21,6 +21,9 @@ import { useWalletStore } from "../../store/walletStore";
 const MENU_ROUTES: Record<string, Href> = {
   "poin-pelanggaran": "/poin-pelanggaran",
   "syarat-ketentuan": "/syarat-ketentuan",
+  "tentang-kami": "/tentang-kami",
+  "kebijakan-privasi": "/kebijakan-privasi",
+  "lapor-bug": "/lapor-bug",
 };
 
 export default function ProfilScreen() {

@@ -1,7 +1,9 @@
-import { SafeAreaView, ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
+import { useEffect, useRef } from "react";
+import { Animated, SafeAreaView, ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import AnimatedCheck from "../../components/AnimatedCheck";
 import { RegisterTopBar } from "../../components/auth/RegisterStepHeader";
 import { colors } from "../../constants/colors";
 import { APPROVED_DOCUMENTS, MOCK_DRIVER_ID } from "../../constants/registrationStatus";
@@ -22,6 +24,17 @@ export default function RegisterApprovedScreen() {
   const router = useRouter();
   const fullName = useRegisterStore((state) => state.personal.fullName);
   const approvedAt = useRegisterStore((state) => state.approvedAt);
+  // Centang tiap dokumen muncul membal, satu per satu
+  const checks = useRef(APPROVED_DOCUMENTS.map(() => new Animated.Value(0))).current;
+
+  useEffect(() => {
+    const animation = Animated.stagger(
+      220,
+      checks.map((value) => Animated.spring(value, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true })),
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [checks]);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -38,11 +51,7 @@ export default function RegisterApprovedScreen() {
         </View>
 
         <View style={styles.hero}>
-          <View style={styles.halo}>
-            <View style={styles.checkCircle}>
-              <MaterialCommunityIcons name="check" size={34} color={colors.white} />
-            </View>
-          </View>
+          <AnimatedCheck label="Pendaftaran disetujui" />
           <View style={styles.congratsPill}>
             <MaterialCommunityIcons name="check-circle" size={12} color={colors.primary} />
             <Text style={styles.congratsText}>Selamat! Pendaftaran Disetujui</Text>
@@ -51,11 +60,9 @@ export default function RegisterApprovedScreen() {
           <Text style={styles.heroSub}>Data dan dokumenmu sudah diverifikasi admin.</Text>
         </View>
 
-        <View style={styles.card}>
+        <View style={[styles.card, styles.profileCard]}>
           <View style={styles.profileRow}>
-            <View style={styles.avatar}>
-              <MaterialCommunityIcons name="account" size={22} color={colors.textMuted} />
-            </View>
+            <View style={styles.avatar} />
             <Text style={styles.name} numberOfLines={1}>{fullName || "-"}</Text>
           </View>
           <View style={styles.infoBox}>
@@ -77,14 +84,14 @@ export default function RegisterApprovedScreen() {
               <Text style={styles.completeText}>Lengkap</Text>
             </View>
           </View>
-          {APPROVED_DOCUMENTS.map((doc) => (
+          {APPROVED_DOCUMENTS.map((doc, index) => (
             <View key={doc.id} style={styles.docRow}>
-              <View style={styles.docCheck}>
-                <MaterialCommunityIcons name="check" size={12} color={colors.white} />
-              </View>
+              <Animated.View style={[styles.docCheck, { transform: [{ scale: checks[index] }] }]}>
+                <MaterialCommunityIcons name="check" size={15} color={colors.white} />
+              </Animated.View>
               <Text style={styles.docName}>{doc.title}</Text>
               <View style={styles.approvedBadge}>
-                <MaterialCommunityIcons name="check" size={10} color={colors.successText} />
+                <MaterialCommunityIcons name="check-circle" size={13} color={colors.primaryDark} />
                 <Text style={styles.approvedText}>Disetujui</Text>
               </View>
             </View>
@@ -116,29 +123,29 @@ const styles = StyleSheet.create({
   activeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
   activeText: { fontFamily: fonts.semiBold, fontSize: 9, color: colors.successText },
   hero: { alignItems: "center", gap: 8, paddingVertical: 8 },
-  halo: { width: 96, height: 96, borderRadius: 48, backgroundColor: "rgba(45,179,77,0.15)", alignItems: "center", justifyContent: "center" },
-  checkCircle: { width: 64, height: 64, borderRadius: 32, backgroundColor: colors.primaryDark, alignItems: "center", justifyContent: "center" },
   congratsPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: colors.successBg, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3 },
   congratsText: { fontFamily: fonts.semiBold, fontSize: 9.5, color: colors.successText },
   heroTitle: { fontFamily: fonts.extraBold, fontSize: 22, color: colors.textPrimary },
   heroSub: { fontFamily: fonts.regular, fontSize: 10, color: colors.textSecondary, textAlign: "center" },
-  card: { backgroundColor: colors.white, borderRadius: 14, padding: 12, gap: 10 },
-  profileRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.neutralBg, alignItems: "center", justifyContent: "center" },
+  card: { backgroundColor: colors.white, borderRadius: 10, padding: 10, gap: 9 },
+  // Semburat hijau tipis di pojok kanan atas
+  profileCard: { gap: 14, experimental_backgroundImage: "linear-gradient(225deg, #edfbf1 0%, #ffffff 45%)" },
+  profileRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.segmentBorder },
   name: { flex: 1, fontFamily: fonts.bold, fontSize: 13, color: colors.textPrimary },
-  infoBox: { flexDirection: "row", backgroundColor: colors.incomeTint, borderRadius: 10, padding: 10 },
-  infoCol: { flex: 1, gap: 2 },
-  infoLabel: { fontFamily: fonts.regular, fontSize: 9, color: colors.textMuted },
-  infoValue: { fontFamily: fonts.bold, fontSize: 11.5, color: colors.textPrimary },
+  infoBox: { flexDirection: "row", backgroundColor: colors.incomeTint, borderRadius: 8, paddingVertical: 9 },
+  infoCol: { flex: 1, alignItems: "center", gap: 1 },
+  infoLabel: { fontFamily: fonts.regular, fontSize: 10, color: colors.textSecondary },
+  infoValue: { fontFamily: fonts.bold, fontSize: 13, color: colors.textPrimary },
   docHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  docTitle: { flex: 1, fontFamily: fonts.bold, fontSize: 11.5, color: colors.textPrimary },
-  completeBadge: { backgroundColor: colors.successBg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
-  completeText: { fontFamily: fonts.semiBold, fontSize: 9, color: colors.successText },
-  docRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: colors.incomeTint, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 10 },
-  docCheck: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.primaryDark, alignItems: "center", justifyContent: "center" },
+  docTitle: { flex: 1, fontFamily: fonts.bold, fontSize: 12, color: colors.textPrimary },
+  completeBadge: { backgroundColor: colors.successBg, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 2 },
+  completeText: { fontFamily: fonts.semiBold, fontSize: 9.5, color: colors.primaryDark },
+  docRow: { flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: colors.incomeTint, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 7 },
+  docCheck: { width: 24, height: 24, borderRadius: 12, backgroundColor: colors.primaryDark, alignItems: "center", justifyContent: "center" },
   docName: { flex: 1, fontFamily: fonts.semiBold, fontSize: 11, color: colors.textPrimary },
-  approvedBadge: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: colors.successBg, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 },
-  approvedText: { fontFamily: fonts.semiBold, fontSize: 9, color: colors.successText },
+  approvedBadge: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#cbe3da", borderRadius: 12, paddingHorizontal: 9, paddingVertical: 4 },
+  approvedText: { fontFamily: fonts.semiBold, fontSize: 10, color: colors.primaryDark },
   footer: { padding: 14, backgroundColor: colors.background },
   button: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: colors.primaryDark, borderRadius: 12, paddingVertical: 14 },
   buttonText: { fontFamily: fonts.semiBold, fontSize: 13, color: colors.white },
