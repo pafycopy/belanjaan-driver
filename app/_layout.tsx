@@ -39,23 +39,23 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="(auth)" />
-        <Stack.Screen name="riwayat-pesanan" options={{ headerShown: false }} />
-        <Stack.Screen name="rincian-pendapatan/[id]" options={{ headerShown: false }} />
-        <Stack.Screen name="transfer" options={{ headerShown: false }} />
-        <Stack.Screen name="isi-saldo" options={{ headerShown: false }} />
-        <Stack.Screen name="konfirmasi-transfer" options={{ headerShown: false }} />
-        <Stack.Screen name="pin-transfer" options={{ headerShown: false }} />
-        <Stack.Screen name="transfer-berhasil" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="konfirmasi-isi-saldo" options={{ headerShown: false }} />
-        <Stack.Screen name="isi-saldo-berhasil" options={{ headerShown: false, gestureEnabled: false }} />
-        <Stack.Screen name="order/[id]" options={{ headerShown: false }} />
-        <Stack.Screen name="daftar-pesanan" options={{ headerShown: false }} />
-        <Stack.Screen name="edit-profil" options={{ headerShown: false }} />
-        <Stack.Screen name="perbarui-sim" options={{ headerShown: false }} />
-        <Stack.Screen name="perbarui-tahun-kendaraan" options={{ headerShown: false }} />
-        <Stack.Screen name="bukti-pesanan/[id]" options={{ headerShown: false }} />
-        <Stack.Screen name="selesaikan-pesanan" options={{ headerShown: false }} />
-        <Stack.Screen name="serah-terima/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="(pesanan)/riwayat-pesanan" options={{ headerShown: false }} />
+        <Stack.Screen name="(pendapatan)/rincian-pendapatan/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="(dompet)/transfer" options={{ headerShown: false }} />
+        <Stack.Screen name="(dompet)/isi-saldo" options={{ headerShown: false }} />
+        <Stack.Screen name="(dompet)/konfirmasi-transfer" options={{ headerShown: false }} />
+        <Stack.Screen name="(dompet)/pin-transfer" options={{ headerShown: false }} />
+        <Stack.Screen name="(dompet)/transfer-berhasil" options={{ headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="(dompet)/konfirmasi-isi-saldo" options={{ headerShown: false }} />
+        <Stack.Screen name="(dompet)/isi-saldo-berhasil" options={{ headerShown: false, gestureEnabled: false }} />
+        <Stack.Screen name="(pesanan)/order/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="(pesanan)/daftar-pesanan" options={{ headerShown: false }} />
+        <Stack.Screen name="(profil)/edit-profil" options={{ headerShown: false }} />
+        <Stack.Screen name="(profil)/perbarui-sim" options={{ headerShown: false }} />
+        <Stack.Screen name="(profil)/perbarui-tahun-kendaraan" options={{ headerShown: false }} />
+        <Stack.Screen name="(pesanan)/bukti-pesanan/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="(pesanan)/selesaikan-pesanan" options={{ headerShown: false }} />
+        <Stack.Screen name="(pesanan)/serah-terima/[id]" options={{ headerShown: false }} />
       </Stack>
     </>
   );

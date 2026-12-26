@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
-import WalletBalanceCard from "../../components/WalletBalanceCard";
-import WalletTransactionList from "../../components/WalletTransactionList";
+import WalletBalanceCard from "../../components/dompet/WalletBalanceCard";
+import WalletTransactionList from "../../components/dompet/WalletTransactionList";
 import { colors } from "../../constants/colors";
 import type { TransactionFilter } from "../../constants/wallet";
 

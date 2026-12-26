@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import SimpleHeader from "../../components/SimpleHeader";
+import SimpleHeader from "../../components/common/SimpleHeader";
 import { colors } from "../../constants/colors";
 import { fonts } from "../../constants/typography";
 import { OTP_LENGTH, requestOtp, verifyOtp } from "../../services/otp";

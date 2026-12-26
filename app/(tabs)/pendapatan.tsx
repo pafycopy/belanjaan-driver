@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import IncomeHistory from "../../components/IncomeHistory";
-import IncomeSummaryCard from "../../components/IncomeSummaryCard";
+import IncomeHistory from "../../components/pendapatan/IncomeHistory";
+import IncomeSummaryCard from "../../components/pendapatan/IncomeSummaryCard";
 import { colors } from "../../constants/colors";
 import type { IncomePeriod } from "../../constants/income";
 

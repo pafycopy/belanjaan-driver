@@ -1,0 +1,175 @@
+import { useState } from "react";
+import {
+  KeyboardAvoidingView,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+import OptionSheet from "../../components/auth/OptionSheet";
+import { colors } from "../../constants/colors";
+import { VEHICLE_BRANDS } from "../../constants/vehicles";
+import { fonts } from "../../constants/typography";
+import { useEditableProfile } from "../../hooks/useDriverProfile";
+import { useProfileStore } from "../../store/profileStore";
+import { PLATE_PATTERN, formatPlate } from "../../utils/revisionFormat";
+
+const INPUT_BORDER = "#d1d5db";
+
+type FieldKey = "brand" | "model" | "plate" | "color";
+type Errors = Partial<Record<FieldKey, string>>;
+
+// Catatan: Tahun Kendaraan tidak diedit di sini — tahun kendaraan diajukan lewat
+// layar "Perbarui Tahun Kendaraan" tersendiri dan harus diverifikasi admin dulu.
+export default function EditVehicleScreen() {
+  const router = useRouter();
+  const current = useEditableProfile().vehicle;
+  const saveVehicle = useProfileStore((state) => state.saveVehicle);
+
+  const [brand, setBrand] = useState(current.brand);
+  const [model, setModel] = useState(current.model);
+  const [plate, setPlate] = useState(current.plate);
+  const [color, setColor] = useState(current.color);
+  const [errors, setErrors] = useState<Errors>({});
+  const [brandOpen, setBrandOpen] = useState(false);
+
+  const clearError = (key: FieldKey) => setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+
+  const save = () => {
+    const found: Errors = {};
+
+    if (!brand) found.brand = "Pilih merek motor.";
+    if (model.trim().length < 2) found.model = "Isi tipe / model.";
+    if (!PLATE_PATTERN.test(plate)) found.plate = "Format plat belum benar, mis. B 4821 TXX.";
+    if (color.trim().length < 3) found.color = "Isi warna body.";
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
+    // TODO: kirim perubahan ke backend. Ganti plat / STNK sebaiknya diverifikasi ulang tim operasional.
+    saveVehicle({ brand, model: model.trim(), plate, color: color.trim(), year: current.year });
+    router.back();
+  };
+
+  return (
+    <SafeAreaView style={styles.screen}>
+      <View style={styles.header}>
+        <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Kembali" style={styles.backButton}>
+          <MaterialCommunityIcons name="chevron-left" size={27} color={colors.white} />
+        </Pressable>
+        <Text style={styles.headerTitle}>Edit Data Kendaraan</Text>
+      </View>
+
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <View style={styles.card}>
+            <View style={styles.field}>
+              <Text style={styles.label}>Merek Motor</Text>
+              <Pressable
+                style={[styles.input, styles.select, errors.brand && styles.inputError]}
+                onPress={() => setBrandOpen(true)}
+                accessibilityRole="button"
+              >
+                <Text style={brand ? styles.selectValue : styles.selectPlaceholder} numberOfLines={1}>
+                  {brand || "Pilih"}
+                </Text>
+                <MaterialCommunityIcons name="chevron-down" size={18} color={colors.textMuted} />
+              </Pressable>
+              {errors.brand ? <Text style={styles.errorText}>{errors.brand}</Text> : null}
+            </View>
+
+            <View style={styles.field}>
+              <Text style={styles.label}>Tipe / Model</Text>
+              <TextInput
+                style={[styles.input, errors.model && styles.inputError]}
+                value={model}
+                onChangeText={(value) => { setModel(value); clearError("model"); }}
+                placeholder="Vario 150 FI"
+                placeholderTextColor={colors.disabled}
+                autoCapitalize="words"
+              />
+              {errors.model ? <Text style={styles.errorText}>{errors.model}</Text> : null}
+            </View>
+
+            <View style={styles.pair}>
+              <View style={[styles.field, styles.pairItem]}>
+                <Text style={styles.label}>Plat Nomor</Text>
+                <TextInput
+                  style={[styles.input, errors.plate && styles.inputError]}
+                  value={plate}
+                  onChangeText={(value) => { setPlate(formatPlate(value)); clearError("plate"); }}
+                  placeholder="B 4821 TXX"
+                  placeholderTextColor={colors.disabled}
+                  autoCapitalize="characters"
+                  autoCorrect={false}
+                  maxLength={11}
+                />
+                {errors.plate ? <Text style={styles.errorText}>{errors.plate}</Text> : null}
+              </View>
+
+              <View style={[styles.field, styles.pairItem]}>
+                <Text style={styles.label}>Warna Body</Text>
+                <TextInput
+                  style={[styles.input, errors.color && styles.inputError]}
+                  value={color}
+                  onChangeText={(value) => { setColor(value); clearError("color"); }}
+                  placeholder="Hitam Doff"
+                  placeholderTextColor={colors.disabled}
+                  autoCapitalize="words"
+                />
+                {errors.color ? <Text style={styles.errorText}>{errors.color}</Text> : null}
+              </View>
+            </View>
+          </View>
+        </ScrollView>
+
+        <View style={styles.footer}>
+          <Pressable style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]} onPress={save} accessibilityRole="button">
+            <Text style={styles.saveText}>Simpan Perubahan</Text>
+          </Pressable>
+        </View>
+      </KeyboardAvoidingView>
+
+      <OptionSheet
+        visible={brandOpen}
+        title="Pilih Merek Motor"
+        options={VEHICLE_BRANDS}
+        selected={brand}
+        onSelect={(value) => { setBrand(value); clearError("brand"); }}
+        onClose={() => setBrandOpen(false)}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
+  pressed: { opacity: 0.8 },
+  header: { minHeight: 82, paddingTop: 32, paddingBottom: 4, backgroundColor: colors.primary, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, gap: 4 },
+  backButton: { width: 28, alignItems: "flex-start", justifyContent: "center" },
+  headerTitle: { color: colors.white, fontFamily: fonts.medium, fontSize: 14 },
+  content: { paddingHorizontal: 14, paddingTop: 16, paddingBottom: 20 },
+
+  card: { backgroundColor: colors.white, borderRadius: 14, padding: 14, gap: 14 },
+  field: { gap: 6 },
+  pair: { flexDirection: "row", gap: 10 },
+  pairItem: { flex: 1 },
+  rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  label: { fontFamily: fonts.semiBold, fontSize: 11, color: colors.textPrimary },
+  minYear: { fontFamily: fonts.medium, fontSize: 9, color: "#d97706" },
+  input: { backgroundColor: colors.white, borderWidth: 1, borderColor: INPUT_BORDER, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 11, fontFamily: fonts.regular, fontSize: 12.5, color: colors.textPrimary },
+  inputError: { borderColor: colors.danger },
+  select: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6 },
+  selectValue: { flex: 1, fontFamily: fonts.regular, fontSize: 12.5, color: colors.textPrimary },
+  selectPlaceholder: { flex: 1, fontFamily: fonts.regular, fontSize: 12.5, color: colors.disabled },
+  errorText: { fontFamily: fonts.regular, fontSize: 9.5, color: colors.danger },
+
+  footer: { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 14, backgroundColor: colors.background },
+  saveButton: { backgroundColor: colors.primaryDark, borderRadius: 10, paddingVertical: 13, alignItems: "center" },
+  saveText: { fontFamily: fonts.semiBold, fontSize: 13, color: colors.white },
+});

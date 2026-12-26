@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import { Redirect, Tabs, useRouter } from "expo-router";
-import AppHeader from "../../components/AppHeader";
-import TopTabs from "../../components/TopTabs";
+import AppHeader from "../../components/common/AppHeader";
+import TopTabs from "../../components/common/TopTabs";
 import { useGpsStatus } from "../../hooks/useGpsStatus";
 import { useAuthStore } from "../../store/authStore";
 

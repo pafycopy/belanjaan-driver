@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import LogoutButton from "../../components/LogoutButton";
-import ProfileHeaderCard from "../../components/ProfileHeaderCard";
-import ProfileInfoList from "../../components/ProfileInfoList";
-import ProfileStatsRow from "../../components/ProfileStatsRow";
-import VehicleInfoCard from "../../components/VehicleInfoCard";
+import LogoutButton from "../../components/profil/LogoutButton";
+import ProfileHeaderCard from "../../components/profil/ProfileHeaderCard";
+import ProfileInfoList from "../../components/profil/ProfileInfoList";
+import ProfileStatsRow from "../../components/profil/ProfileStatsRow";
+import VehicleInfoCard from "../../components/profil/VehicleInfoCard";
 import { colors } from "../../constants/colors";
 import { useDriverProfile } from "../../hooks/useDriverProfile";
 import { useActiveOrderStore } from "../../store/activeOrderStore";

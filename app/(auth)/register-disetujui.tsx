@@ -3,7 +3,7 @@ import { Animated, SafeAreaView, ScrollView, StyleSheet, Text, View, Pressable }
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import AnimatedCheck from "../../components/AnimatedCheck";
+import AnimatedCheck from "../../components/common/AnimatedCheck";
 import { RegisterTopBar } from "../../components/auth/RegisterStepHeader";
 import { colors } from "../../constants/colors";
 import { APPROVED_DOCUMENTS, MOCK_DRIVER_ID } from "../../constants/registrationStatus";
